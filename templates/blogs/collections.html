@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}书影游 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h2>📚 书影游 · 我的收藏</h2>
+  <p class="muted">书籍、影视、游戏各分「想 / 在 / 看过(玩过) / 搁置 / 抛弃」五档，每位用户的清单与评分相互独立。点击状态板块进入查看，可在板块内搜索作品、修改评分与短评；也可在<a href="{% url 'codex' %}">资料卡</a>搜索游戏、动漫，或<a href="{% url 'codex' %}?mode=book">豆瓣搜书</a>、<a href="{% url 'codex' %}?mode=movie">豆瓣搜影视</a>后一键加入。{% if not user.is_authenticated %}<a href="{% url 'login' %}">登录</a>后即可记录自己的清单。{% endif %}</p>
+</div>
+
+<!-- 三大板块切换（桌面端已移入左侧悬停菜单，窄屏显示） -->
+<div class="toolbar inline-mode-tabs">
+  <div class="toolbar-group">
+    <a class="chip {% if kind == 'book' %}active{% endif %}" href="?kind=book">📚 书籍 ({{ counts.book }})</a>
+    <a class="chip {% if kind == 'movie' %}active{% endif %}" href="?kind=movie">🎬 影视 ({{ counts.movie }})</a>
+    <a class="chip {% if kind == 'game' %}active{% endif %}" href="?kind=game">🎮 游戏 ({{ counts.game }})</a>
+  </div>
+</div>
+
+{% if status %}
+  <!-- ===== 状态板块详情页 ===== -->
+  <div class="coll-detail-head">
+    <a class="coll-back" href="?kind={{ kind }}">← 返回五档总览</a>
+    <div class="coll-status-tabs">
+      {% for code, label in status_options %}
+        <a class="chip {% if status == code %}active{% endif %}" href="?kind={{ kind }}&status={{ code }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="coll-detail-bar">
+    <h3>
+      {% if status == 'wish' %}✨{% elif status == 'doing' %}▶️{% elif status == 'done' %}✅{% elif status == 'on_hold' %}⏸{% else %}🗑{% endif %}
+      {{ active_label }}
+      <span class="coll-count">{{ active_items|length }} 条</span>
+    </h3>
+    <form method="get" action="{% url 'collections' %}" class="coll-search-form">
+      <input type="hidden" name="kind" value="{{ kind }}">
+      <input type="hidden" name="status" value="{{ status }}">
+      <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="在本板块搜索作品 / 作者 / 短评…">
+      <button type="submit" class="btn btn-primary">搜索</button>
+      {% if q %}<a class="btn btn-ghost" href="?kind={{ kind }}&status={{ status }}">清除</a>{% endif %}
+    </form>
+  </div>
+
+  {% if active_items %}
+    <div class="media-grid">
+      {% for item in active_items %}
+        <div class="media-card coll-card" data-id="{{ item.pk }}">
+          {% if item.cover %}
+            <img class="coll-cover" src="{% url 'game_cover' %}?url={{ item.cover|urlencode }}" alt="{{ item.title }} 封面" loading="lazy">
+          {% else %}
+            <div class="coll-cover coll-cover-empty">{% if kind == 'book' %}📖{% elif kind == 'movie' %}🎬{% else %}🎮{% endif %}</div>
+          {% endif %}
+          <div class="coll-body">
+            <strong>{{ item.title }}</strong>
+            {% if item.original and item.original != item.title %}<div class="muted" style="font-size:.78rem;">{{ item.original }}</div>{% endif %}
+            {% if item.creator %}<div class="muted" style="font-size:.84rem;">{{ item.creator }}</div>{% endif %}
+            <div class="coll-edit-row">
+              <label class="coll-edit-label" title="评分 0–10，可输入一位小数">★</label>
+              <input type="number" class="coll-rating-input" min="0" max="10" step="0.1" value="{{ item.rating }}" title="评分（0-10，支持小数）">
+              <span class="muted" style="font-size:.76rem;">/ 10</span>
+            </div>
+            <textarea class="coll-comment-input" rows="2" placeholder="写点短评…">{{ item.comment }}</textarea>
+            <div class="coll-actions">
+              {% if user.is_authenticated %}
+                <button type="button" class="coll-save-btn" data-id="{{ item.pk }}">保存评分/短评</button>
+                <select class="coll-status-select" data-id="{{ item.pk }}" title="切换板块">
+                  {% for code, label in status_options %}
+                    <option value="{{ code }}" {% if item.status == code %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button type="button" class="coll-remove-btn" data-id="{{ item.pk }}" title="移出清单">✕</button>
+              {% else %}
+                <span class="muted" style="font-size:.76rem;">登录后管理自己的评分与短评</span>
+              {% endif %}
+              {% if item.source == 'douban' and item.external_id %}
+                <a class="coll-ext" href="https://{% if kind == 'book' %}book{% else %}movie{% endif %}.douban.com/subject/{{ item.external_id }}/" target="_blank" rel="noopener">豆瓣 ↗</a>
+              {% elif item.source == 'bangumi' and item.external_id %}
+                <a class="coll-ext" href="{% url 'codex' %}?mode=anime&subject={{ item.external_id }}">动漫资料卡 →</a>
+              {% elif item.source == 'nextmoe' and item.external_id %}
+                <a class="coll-ext" href="{% url 'codex' %}?mode=game&work={{ item.external_id }}">资料卡 →</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="padding:2rem;text-align:center;">
+      <p class="muted">{% if q %}本板块没有匹配「{{ q }}」的作品。{% else %}这一档还是空的～ 可在资料卡搜索结果里一键加入。{% endif %}</p>
+    </div>
+  {% endif %}
+{% else %}
+  <!-- ===== 五个状态入口卡片 ===== -->
+  <div class="coll-entry-grid">
+    {% for sec in sections %}
+      <a class="coll-entry" href="?kind={{ kind }}&status={{ sec.code }}">
+        <div class="coll-entry-head">
+          <h3>
+            {% if sec.code == 'wish' %}✨{% elif sec.code == 'doing' %}▶️{% elif sec.code == 'done' %}✅{% elif sec.code == 'on_hold' %}⏸{% else %}🗑{% endif %}
+            {{ sec.label }}
+          </h3>
+          <span class="coll-count">{{ sec.count }} 条</span>
+        </div>
+        {% if sec.preview %}
+          <div class="coll-entry-covers">
+            {% for it in sec.preview %}
+              {% if it.cover %}<img src="{% url 'game_cover' %}?url={{ it.cover|urlencode }}" alt="{{ it.title }}" loading="lazy">
+              {% else %}<span class="coll-entry-cover-empty">{% if kind == 'book' %}📖{% elif kind == 'movie' %}🎬{% else %}🎮{% endif %}</span>{% endif %}
+            {% endfor %}
+          </div>
+          <div class="coll-entry-titles">{% for it in sec.preview %}{{ it.title }}{% if not forloop.last %}、{% endif %}{% endfor %}{% if sec.count > 4 %} 等{% endif %}</div>
+        {% else %}
+          <p class="muted coll-empty">这一档还是空的～</p>
+        {% endif %}
+        <div class="coll-entry-go">点击进入查看 / 搜索 / 改评分 →</div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<p class="muted" style="margin-top:1.5rem;font-size:.84rem;">
+  后台「书影游清单」可直接新增、编辑条目与评分（0–10 分，支持小数）。搜索结果加入的条目会自动归到对应板块。
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var csrf = '{{ csrf_token }}';
+  function post(url, data, cb) {
+    fetch(url, {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrf, 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams(data)
+    }).then(function (r) { return r.json(); }).then(cb).catch(function () {});
+  }
+  document.querySelectorAll('.coll-save-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.coll-card');
+      var rating = card.querySelector('.coll-rating-input').value;
+      var comment = card.querySelector('.coll-comment-input').value;
+      if (rating !== '' && (isNaN(Number(rating)) || Number(rating) < 0 || Number(rating) > 10)) {
+        alert('评分须在 0 到 10 之间'); return;
+      }
+      btn.disabled = true;
+      post('{% url "collection_update" %}', {id: btn.dataset.id, rating: rating, comment: comment}, function (d) {
+        btn.disabled = false;
+        if (d.ok) {
+          btn.textContent = '✓ 已保存';
+          setTimeout(function () { btn.textContent = '保存评分/短评'; }, 1500);
+        } else {
+          alert('保存失败：' + (d.error || '未知错误'));
+        }
+      });
+    });
+  });
+  document.querySelectorAll('.coll-status-select').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      post('{% url "collection_status" %}', {id: sel.dataset.id, status: sel.value}, function (d) {
+        if (d.ok) location.reload();
+      });
+    });
+  });
+  document.querySelectorAll('.coll-remove-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!confirm('确定从书影游清单移除这条吗？')) return;
+      post('{% url "collection_remove" %}', {id: btn.dataset.id}, function (d) {
+        if (d.ok) location.reload();
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

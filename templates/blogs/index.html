@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}首页 · {{ site.author_name }} 的博客{% endblock %}
+
+{% block content %}
+<!-- 作者介绍 -->
+<section class="card intro">
+  <div class="avatar">{% if site.avatar_image %}<img src="{{ site.avatar_image.url }}" alt="{{ site.author_name }}">{% else %}{{ site.author_avatar }}{% endif %}</div>
+  <div>
+    <p class="eyebrow">关于博主 · About me</p>
+    <h1>你好，我是 {{ site.author_name }}</h1>
+    <p class="bio">{{ site.author_bio|linebreaksbr }}</p>
+    <div class="intro-meta">
+      {% if site.location %}<span>📍 {{ site.location }}</span>{% endif %}
+      {% if site.email %}<a href="mailto:{{ site.email }}">✉️ {{ site.email }}</a>{% endif %}
+      {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener">🐙 GitHub</a>{% endif %}
+      <a href="{% url 'about' %}">了解更多 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- 分类 / 搜索 / 排序 -->
+<section class="toolbar">
+  <div class="toolbar-group">
+    <a class="chip {% if not active_category %}active{% endif %}" href="{% url 'index' %}?sort={{ sort }}{% if q %}&q={{ q|urlencode }}{% endif %}">全部分类</a>
+    {% for c in all_categories %}
+      <a class="chip {% if active_category == c %}active{% endif %}" href="{% url 'index' %}?category={{ c.slug }}&sort={{ sort }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ c.name }}</a>
+    {% endfor %}
+  </div>
+  <div class="toolbar-group">
+    <form method="get" action="{% url 'index' %}" class="search-form">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      <input type="hidden" name="sort" value="{{ sort }}">
+      <input type="text" name="q" class="form-control" placeholder="搜索文章…" value="{{ q }}">
+      <button type="submit" class="btn btn-sm btn-primary">搜索</button>
+    </form>
+  </div>
+</section>
+
+<section class="toolbar">
+  <div class="toolbar-group">
+    <span class="muted" style="font-size:.88rem;">排序方式：</span>
+    <a class="chip {% if sort == 'time' %}active{% endif %}" href="?sort=time{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}">🕒 按时间</a>
+    <a class="chip {% if sort == 'views' %}active{% endif %}" href="?sort=views{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}">🔥 按阅读量</a>
+    <a class="chip {% if sort == 'likes' %}active{% endif %}" href="?sort=likes{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}">❤️ 按点赞量</a>
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>
+    {% if q %}“{{ q }}” 的搜索结果{% elif active_category %}{{ active_category.name }}{% else %}全部文章{% endif %}
+    <span class="count">({{ posts|length }})</span>
+  </h2>
+  {% if user.is_authenticated %}
+    <a class="btn btn-primary" href="{% url 'new_post' %}">＋ 写新文章</a>
+  {% endif %}
+</div>
+
+{% if posts %}
+  <div class="post-list">
+    {% for post in posts %}
+      <article class="card post-card post-card-compact">
+        {% if post.cover %}
+          <a class="post-cover" href="{% url 'post_detail' post.id %}">
+            <img src="{{ post.cover.url }}" alt="{{ post.display_title }}" loading="lazy">
+          </a>
+        {% endif %}
+        <div class="post-card-body">
+          <div class="post-meta">
+            {% include 'blogs/_avatar.html' with identity=post.owner name=post.owner.get_username size='sm' %}
+            <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:'Y年n月j日 H:i' }}</time>
+            <span class="dot">·</span>
+            <a class="user-name-link" href="{% url 'user_profile' username=post.owner.get_username %}">{{ post.owner.get_username }}</a>
+            {% for c in post.categories.all %}
+              <a class="cat-pill" href="?category={{ c.slug }}&sort={{ sort }}">{{ c.name }}</a>
+            {% endfor %}
+            {% if post.is_encrypted %}<span title="加密文章">🔒</span>{% endif %}
+          </div>
+          <h3 class="post-title"><a href="{% url 'post_detail' post.id %}">{{ post.display_title }}</a></h3>
+          <p class="post-summary">{{ post.card_summary }}</p>
+          <div class="post-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'post_detail' post.id %}">阅读全文 / 评论</a>
+            {% if user == post.owner %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'edit_post' post.id %}">编辑</a>
+            {% endif %}
+            {% if post.id in deletable_post_ids %}
+              <form method="post" action="{% url 'delete_post' post.id %}" class="inline-form"
+                    onsubmit="return confirm('确定删除这篇文章吗？删除后无法恢复。');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm btn-danger-text">删除</button>
+              </form>
+            {% endif %}
+            <span class="stat">👁 {{ post.views }} 阅读</span>
+            <span class="stat">❤️ {{ post.likes }} 赞</span>
+            <span class="stat">💬 {{ post.comments.count }} 评论</span>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty card">这里暂时没有符合条件的文章。{% if user.is_authenticated %}点击右上角「写新文章」开始创作吧～{% endif %}</p>
+{% endif %}
+{% endblock %}

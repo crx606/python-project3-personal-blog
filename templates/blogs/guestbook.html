@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}留言板 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<div class="section-head"><h2>💌 留言板 <span class="count">({{ messages_list|length }})</span></h2></div>
+
+<section class="card form-card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="field">
+      <label>{{ form.author.label }}</label>
+      {{ form.author }}
+      {{ form.author.errors }}
+    </div>
+    <div class="field">
+      <label>{{ form.content.label }}</label>
+      {{ form.content }}
+      {{ form.content.errors }}
+    </div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">留下足迹</button></div>
+  </form>
+</section>
+
+<section class="card" style="margin-top:22px;">
+  <h3 style="margin-top:0;">大家说的话</h3>
+  {% for m in messages_list %}
+    <div class="guest-item">
+      <div class="comment-head">
+        <strong>{{ m.author }}</strong>
+        <span class="time">{{ m.created_at|date:'Y-m-d H:i' }}</span>
+      </div>
+      <p class="comment-body">{{ m.content }}</p>
+    </div>
+  {% empty %}
+    <p class="muted">还没有留言，来写下第一句吧～</p>
+  {% endfor %}
+</section>
+{% endblock %}

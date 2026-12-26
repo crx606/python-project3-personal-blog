@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load blog_extras %}
+{% block title %}{{ target_user.get_username }} 的个人主页 · {{ site.author_name }} 的博客{% endblock %}
+
+{% block content %}
+<section class="card profile-header">
+  {% include 'blogs/_avatar.html' with identity=target_user name=target_user.get_username size='lg' %}
+  <div class="profile-header-body">
+    <p class="eyebrow"><a href="{% url 'index' %}">← 返回首页</a></p>
+    <h1>{{ target_user.get_username }}</h1>
+    <p class="muted">加入时间：{{ target_user.date_joined|date:'Y年n月j日' }}</p>
+    <div class="intro-meta">
+      <a href="{% url 'user_profile' target_user.get_username %}?tab=posts">📄 文章 {% if show_posts %}{{ counts.posts }}{% else %}🔒{% endif %}</a>
+      <a href="{% url 'user_profile' target_user.get_username %}?tab=reviews">📚 书影游评价 {% if show_collections %}{{ counts.reviews }}{% else %}🔒{% endif %}</a>
+      <a href="{% url 'user_profile' target_user.get_username %}?tab=following">👥 关注 {% if show_following %}{{ counts.following }}{% else %}🔒{% endif %}</a>
+      <a href="{% url 'user_profile' target_user.get_username %}?tab=followers">🫶 粉丝 {% if show_followers %}{{ counts.followers }}{% else %}🔒{% endif %}</a>
+      {% if is_self %}
+        <a href="{% url 'account_settings' %}">⚙️ 设置公开/私密</a>
+      {% endif %}
+    </div>
+    {% if not is_self %}
+      <div class="profile-follow-actions">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'toggle_follow' target_user.get_username %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm {% if is_following %}btn-ghost{% else %}btn-primary{% endif %}">
+              {% if is_following %}✓ 已关注（点击取消）{% else %}➕ 关注 TA{% endif %}
+            </button>
+          </form>
+          <span class="muted" style="font-size:.82rem;">关注后，TA 发布新文章时会在右上角提醒你</span>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{% url 'login' %}">登录后关注 TA</a>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if is_site_owner and not is_self %}
+      <form method="post" action="{% url 'delete_user_account' target_user.get_username %}" data-no-pjax
+            class="owner-delete-account"
+            onsubmit="return confirm('确定永久注销用户「{{ target_user.get_username }}」吗？其文章与评论将一并删除。');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">🗑 注销此账号</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+{# 一级板块：发布的文章 / 对书影游的评价 #}
+<nav class="profile-tabs" aria-label="个人主页板块">
+  <a class="profile-tab-card {% if tab == 'posts' %}active{% endif %}"
+     href="{% url 'user_profile' target_user.get_username %}?tab=posts">
+    <span class="profile-tab-icon">📄</span>
+    <span class="profile-tab-text">
+      <strong>发布的文章</strong>
+      <small>查看 TA 写过的文章{% if not show_posts %} · 🔒 已设私密{% endif %}</small>
+    </span>
+    <span class="profile-tab-count">{% if show_posts %}{{ counts.posts }}{% else %}🔒{% endif %}</span>
+  </a>
+  <a class="profile-tab-card {% if tab == 'reviews' %}active{% endif %}"
+     href="{% url 'user_profile' target_user.get_username %}?tab=reviews">
+    <span class="profile-tab-icon">📚</span>
+    <span class="profile-tab-text">
+      <strong>对书影游的评价</strong>
+      <small>按书籍 / 影视 / 游戏查看{% if not show_collections %} · 🔒 已设私密{% endif %}</small>
+    </span>
+    <span class="profile-tab-count">{% if show_collections %}{{ counts.reviews }}{% else %}🔒{% endif %}</span>
+  </a>
+  <a class="profile-tab-card {% if tab == 'following' %}active{% endif %}"
+     href="{% url 'user_profile' target_user.get_username %}?tab=following">
+    <span class="profile-tab-icon">👥</span>
+    <span class="profile-tab-text">
+      <strong>关注列表</strong>
+      <small>查看 TA 关注的用户{% if not show_following %} · 🔒 已设私密{% endif %}</small>
+    </span>
+    <span class="profile-tab-count">{% if show_following %}{{ counts.following }}{% else %}🔒{% endif %}</span>
+  </a>
+  <a class="profile-tab-card {% if tab == 'followers' %}active{% endif %}"
+     href="{% url 'user_profile' target_user.get_username %}?tab=followers">
+    <span class="profile-tab-icon">🫶</span>
+    <span class="profile-tab-text">
+      <strong>粉丝列表</strong>
+      <small>查看关注 TA 的用户{% if not show_followers %} · 🔒 已设私密{% endif %}</small>
+    </span>
+    <span class="profile-tab-count">{% if show_followers %}{{ counts.followers }}{% else %}🔒{% endif %}</span>
+  </a>
+</nav>
+
+{% if tab == 'posts' %}
+  <section class="profile-section">
+    <h2>📄 发布的文章 <span class="count">({{ counts.posts }})</span></h2>
+    {% if show_posts %}
+      {% if posts %}
+        <div class="post-list">
+          {% for post in posts %}
+            <article class="card post-card post-card-compact">
+              {% if post.cover %}
+                <a class="post-cover" href="{% url 'post_detail' post.id %}">
+                  <img src="{{ post.cover.url }}" alt="{{ post.display_title }}" loading="lazy">
+                </a>
+              {% endif %}
+              <div class="post-card-body">
+                <div class="post-meta">
+                  <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:'Y年n月j日 H:i' }}</time>
+                  {% for c in post.categories.all %}<a class="cat-pill" href="{% url 'index' %}?category={{ c.slug }}">{{ c.name }}</a>{% endfor %}
+                </div>
+                <h3 class="post-title"><a href="{% url 'post_detail' post.id %}">{{ post.display_title }}</a></h3>
+                <p class="post-summary">{{ post.card_summary }}</p>
+                <div class="post-actions">
+                  <span class="stat">👁 {{ post.views }} 阅读</span>
+                  <span class="stat">❤️ {{ post.likes }} 赞</span>
+                  <span class="stat">💬 {{ post.comments.count }} 评论</span>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty card">这位用户还没有发布文章。</p>
+      {% endif %}
+    {% else %}
+      <p class="empty card">🔒 该用户已将文章列表设为私密{% if is_self %}（可在「账号设置」中改回公开）{% endif %}。</p>
+    {% endif %}
+  </section>
+
+{% elif tab == 'reviews' %}
+  {# 二级板块：书籍 / 影视 / 游戏 #}
+  <nav class="profile-subtabs" aria-label="书影游评价分类">
+    {% for sub in subtabs %}
+      <a class="profile-subtab {% if kind == sub.key %}active{% endif %}"
+         href="{% url 'user_profile' target_user.get_username %}?tab=reviews&amp;kind={{ sub.key }}">
+        <span>{{ sub.icon }} {{ sub.label }}</span>
+        <span class="profile-subtab-count">{% if show_collections %}{{ sub.count }}{% else %}🔒{% endif %}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <section class="profile-section">
+    <h2>
+      {% for sub in subtabs %}{% if kind == sub.key %}{{ sub.icon }} 对{{ sub.label }}的评价{% endif %}{% endfor %}
+      <span class="count">({{ items|length }})</span>
+    </h2>
+    {% if show_collections %}
+      {% if items %}
+        <div class="profile-review-list">
+          {% for it in items %}
+            <div class="card profile-review-item">
+              {% if it.cover %}
+                <a class="profile-review-cover" href="{% url 'collections' %}?kind={{ it.kind }}" title="{{ it.title }}">
+                  <img src="{{ it.cover }}" alt="{{ it.title }}" loading="lazy">
+                </a>
+              {% endif %}
+              <div class="profile-review-body">
+                <div class="profile-review-title">
+                  <strong>{{ it.title }}</strong>
+                  <span class="cat-pill">{% for sub in subtabs %}{% if kind == sub.key %}{{ sub.label }}{% endif %}{% endfor %}</span>
+                  <span class="cat-pill">{% if it.status == 'wish' %}想看/想玩{% elif it.status == 'doing' %}在看/在玩{% elif it.status == 'done' %}看过/玩过{% elif it.status == 'on_hold' %}搁置{% else %}抛弃{% endif %}</span>
+                </div>
+                {% if it.original %}<p class="muted" style="margin:2px 0 4px;font-size:.82rem;">{{ it.original }}</p>{% endif %}
+                <div class="profile-review-rating">
+                  {% if it.rating > 0 %}<span class="profile-score">★ {{ it.rating }} / 10</span>{% endif %}
+                  {% if it.comment %}<span class="profile-comment">“{{ it.comment }}”</span>{% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty card">这位用户还没有相关评分或短评。</p>
+      {% endif %}
+    {% else %}
+      <p class="empty card">🔒 该用户已将书影游评价设为私密{% if is_self %}（可在「账号设置」中改回公开）{% endif %}。</p>
+    {% endif %}
+  </section>
+
+{% elif tab == 'following' or tab == 'followers' %}
+  <section class="profile-section">
+    {% if tab == 'followers' %}
+      <h2>🫶 粉丝列表 <span class="count">({{ counts.followers }})</span></h2>
+      {% if show_followers %}
+        {% if list_users %}
+          <div class="profile-review-list">
+            {% for entry in list_users %}
+              {% with lu=entry.user %}
+                <div class="card profile-review-item profile-follow-item">
+                  {% include 'blogs/_avatar.html' with identity=lu name=lu.get_username size='md' %}
+                  <div class="profile-review-body">
+                    <div class="profile-review-title">
+                      <a class="user-name-link" href="{% url 'user_profile' username=lu.get_username %}">{{ lu.get_username }}</a>
+                    </div>
+                    <p class="muted" style="margin:4px 0 0;font-size:.82rem;">关注于 {{ entry.created_at|date:'Y年n月j日' }}</p>
+                  </div>
+                  {% if user.is_authenticated and user != lu %}
+                    <form method="post" action="{% url 'toggle_follow' lu.get_username %}" class="follow-form">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-ghost btn-sm">
+                        {% if lu.id in followed_ids %}✓ 已关注{% else %}➕ 关注{% endif %}
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              {% endwith %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="empty card">这位用户还没有粉丝。</p>
+        {% endif %}
+      {% else %}
+        <p class="empty card">🔒 该用户已将粉丝列表设为私密{% if is_self %}（可在「账号设置」中改回公开）{% endif %}。</p>
+      {% endif %}
+    {% else %}
+      <h2>👥 关注列表 <span class="count">({{ counts.following }})</span></h2>
+      {% if show_following %}
+        {% if list_users %}
+          <div class="profile-review-list">
+            {% for entry in list_users %}
+              {% with fu=entry.user %}
+                <div class="card profile-review-item profile-follow-item">
+                  {% include 'blogs/_avatar.html' with identity=fu name=fu.get_username size='md' %}
+                  <div class="profile-review-body">
+                    <div class="profile-review-title">
+                      <a class="user-name-link" href="{% url 'user_profile' username=fu.get_username %}">{{ fu.get_username }}</a>
+                    </div>
+                    <p class="muted" style="margin:4px 0 0;font-size:.82rem;">关注于 {{ entry.created_at|date:'Y年n月j日' }}</p>
+                  </div>
+                  {% if user.is_authenticated and user != fu %}
+                    <form method="post" action="{% url 'toggle_follow' fu.get_username %}" class="follow-form">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-ghost btn-sm">
+                        {% if fu.id in followed_ids %}✓ 已关注{% else %}➕ 关注{% endif %}
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              {% endwith %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="empty card">这位用户还没有关注任何人。</p>
+        {% endif %}
+      {% else %}
+        <p class="empty card">🔒 该用户已将关注列表设为私密{% if is_self %}（可在「账号设置」中改回公开）{% endif %}。</p>
+      {% endif %}
+    {% endif %}
+  </section>
+
+{% else %}
+  <p class="empty card profile-hint">点击上方板块，查看 {{ target_user.get_username }} 发布的文章、书影游评价、关注列表或粉丝列表。</p>
+{% endif %}
+{% endblock %}

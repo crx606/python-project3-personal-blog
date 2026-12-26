@@ -1,0 +1,51 @@
+<!-- 豆瓣书籍 / 影视资料卡：评分、评分人数、作者/导演、简介、封面，一键加入书影游 -->
+<article class="codex-card">
+  <div class="codex-top">
+    {% if d.cover %}
+      <a href="{% url 'game_cover' %}?url={{ d.cover|urlencode }}" target="_blank" rel="noopener" class="codex-cover">
+        <img src="{% url 'game_cover' %}?url={{ d.cover|urlencode }}" alt="{{ d.title }} 封面" loading="lazy">
+      </a>
+    {% else %}
+      <div class="codex-cover codex-cover-empty">{% if d.kind == 'book' %}📖{% else %}🎬{% endif %}</div>
+    {% endif %}
+    <div class="codex-head">
+      <div class="codex-title-row">
+        <h3 class="codex-title">{{ d.title }}</h3>
+        {% include 'blogs/codex_wish_btn.html' with wkind=d.kind wid=d.id wtitle=d.title woriginal=d.original wcover=d.cover wcreator=d.creator wrating=d.score wsource='douban' %}
+      </div>
+      {% if d.original and d.original != d.title %}<p class="codex-subtitle">{{ d.original }}</p>{% endif %}
+      <span class="codex-code">豆瓣 {{ d.id }}</span>
+
+      <div class="codex-scores">豆瓣评分 {{ d.score|default_if_none:'—' }} / 10</div>
+      <div class="codex-votes">{{ d.votes }} 人评分</div>
+
+      <div class="codex-facts">
+        {% if d.creator %}<div>{% if d.kind == 'book' %}作者{% else %}导演{% endif %}：{{ d.creator }}</div>{% endif %}
+        {% if d.facts %}<div>{{ d.facts }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="codex-sparkle">✦</div>
+
+  {% if d.intro %}
+  <section class="codex-section">
+    <h4>内容简介</h4>
+    <p class="codex-intro">{{ d.intro }}</p>
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  {% if d.tags %}
+  <section class="codex-section">
+    <h4>标签</h4>
+    <div class="codex-pills">{% for t in d.tags %}<span class="codex-pill">{{ t }}</span>{% endfor %}</div>
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  <footer class="codex-foot">
+    <p>来源：豆瓣读书 / 豆瓣电影 · 评分与简介仅供参考</p>
+    <p>本卡由 {{ site.author_name }} 的博客整理 · <a href="{{ d.url }}" target="_blank" rel="noopener">前往豆瓣原页 ↗</a></p>
+  </footer>
+</article>

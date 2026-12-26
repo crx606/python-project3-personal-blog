@@ -1,0 +1,30 @@
+<!-- 加入书影游按钮：通过 data-* 携带条目信息，由 codex.html 公共脚本处理五状态收藏 -->
+<span class="wish-actions"
+      data-kind="{{ wkind|default:'game' }}"
+      data-wid="{{ wid|default:'' }}"
+      data-title="{{ wtitle|default:'' }}"
+      data-original="{{ woriginal|default:'' }}"
+      data-cover="{{ wcover|default:'' }}"
+      data-creator="{{ wcreator|default:'' }}"
+      data-rating="{{ wrating|default:'' }}"
+      data-source="{{ wsource|default:'nextmoe' }}"
+      data-egs="{{ wegs|default:'' }}"
+      data-vndb="{{ wvndb|default:'' }}"
+      data-bgm="{{ wbgm|default:'' }}">
+  <select class="wish-status-select" title="选择加入的板块">
+    {% if wkind == 'book' or wkind == 'movie' %}
+      <option value="wish">想看</option>
+      <option value="doing">在看</option>
+      <option value="done">看过</option>
+      <option value="on_hold">搁置</option>
+      <option value="dropped">抛弃</option>
+    {% else %}
+      <option value="wish">想玩</option>
+      <option value="doing">在玩</option>
+      <option value="done">玩过</option>
+      <option value="on_hold">搁置</option>
+      <option value="dropped">抛弃</option>
+    {% endif %}
+  </select>
+  <button type="button" class="codex-wish-btn" title="加入书影游 / 移出">＋ 加入</button>
+</span>

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}想玩清单 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h2>🎯 想玩清单</h2>
+  <p class="muted">在资料卡里遇到感兴趣的游戏，点「＋ 想玩」即可收藏到这里，随时点开查看资料与评分。每位用户的想玩清单相互独立。{% if not user.is_authenticated %}<a href="{% url 'login' %}">登录</a>后即可建立自己的清单。{% endif %}</p>
+</div>
+
+{% if games %}
+  <div class="wishlist-grid">
+    {% for g in games %}
+      <div class="wish-card card" id="wish-{{ g.work_id }}">
+        <a href="{% url 'codex' %}?mode=game&work={{ g.work_id }}" class="wish-cover">
+          {% if g.cover %}
+            <img src="{% url 'game_cover' %}?url={{ g.cover|urlencode }}" alt="{{ g.title }} 封面" loading="lazy">
+          {% else %}
+            <span class="wish-cover-empty">🎮</span>
+          {% endif %}
+        </a>
+        <div class="wish-body">
+          <a href="{% url 'codex' %}?mode=game&work={{ g.work_id }}" class="wish-title">{{ g.title }}</a>
+          {% if g.original and g.original != g.title %}<p class="muted wish-original">{{ g.original }}</p>{% endif %}
+          {% if g.developer %}<p class="muted wish-dev">开发：{{ g.developer }}</p>{% endif %}
+          <div class="wish-scores">
+            {% if g.score_egs %}EGS {{ g.score_egs }}{% endif %}
+            {% if g.score_vndb %}VNDB {{ g.score_vndb }}{% endif %}
+            {% if g.score_bgm %}BGM {{ g.score_bgm }}{% endif %}
+          </div>
+          {% if g.note %}<p class="wish-note">{{ g.note }}</p>{% endif %}
+          <div class="wish-actions">
+            <a href="{% url 'codex' %}?mode=game&work={{ g.work_id }}" class="btn btn-sm btn-ghost">查看资料 →</a>
+            {% if user.is_authenticated %}
+              <button type="button" class="wish-remove" data-work-id="{{ g.work_id }}">移出清单</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="padding:2.4rem;text-align:center;">
+    <p style="font-size:1.6rem;margin:0 0 8px;">🎮</p>
+    <p class="muted">想玩清单还是空的。去 <a href="{% url 'codex' %}">资料卡</a> 搜一搜感兴趣的游戏，点「＋ 想玩」收藏吧。</p>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if user.is_authenticated %}
+{% csrf_token %}
+<script>
+  (function () {
+    var csrf = document.querySelector('input[name=csrfmiddlewaretoken]');
+    var token = csrf ? csrf.value : '';
+    document.querySelectorAll('.wish-remove').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var wid = btn.dataset.workId;
+        var body = new URLSearchParams({ work_id: wid });
+        fetch('{% url 'wishlist_remove' %}', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': token, 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data.ok) throw new Error(data.error || '操作失败');
+            var card = document.getElementById('wish-' + wid);
+            if (card) card.remove();
+            if (!document.querySelector('.wish-card')) {
+              location.reload();
+            }
+          })
+          .catch(function (e) { alert('移除失败：' + e.message); });
+      });
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

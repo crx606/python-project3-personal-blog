@@ -1,0 +1,128 @@
+<!-- 正文编辑器工具栏：上传图片或文件、直接粘贴剪贴板图片并插入 Markdown -->
+<div class="editor-toolbar" id="editor-toolbar">
+  <button type="button" class="btn btn-ghost btn-sm" data-asset-kind="image">🖼 插入图片</button>
+  <button type="button" class="btn btn-ghost btn-sm" data-asset-kind="file">📎 插入文件/压缩包</button>
+  <span class="muted editor-hint">支持直接 Ctrl+V 粘贴截图；JPG/PNG/GIF/WebP、PDF、Office、zip/rar/7z、音视频等，单文件 ≤ 50 MB</span>
+  <input type="file" id="asset-file-input" hidden>
+  <span class="editor-upload-status" id="editor-upload-status"></span>
+</div>
+<script>
+(function () {
+  // 用全局标记 + 事件委托：PJAX 局部刷新 <main> 后事件依然有效，也不会重复绑定
+  if (window.__blogEditorToolbarBound) return;
+  window.__blogEditorToolbarBound = true;
+
+  // 每次上传都动态读取当前 <main> 表单里的 CSRF token
+  // （顶部导航的 token 在 PJAX 局部刷新时不会更新，缓存它可能在 token 轮换后失效）
+  function currentToken() {
+    var el = document.querySelector('main input[name="csrfmiddlewaretoken"]')
+          || document.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (el && el.value) return el.value;
+    var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function insertAtCursor(textarea, text) {
+    var start = textarea.selectionStart, end = textarea.selectionEnd;
+    var before = textarea.value.slice(0, start);
+    var after = textarea.value.slice(end);
+    var pad = (before && !before.endsWith('\n')) ? '\n\n' : '';
+    textarea.value = before + pad + text + '\n\n' + after;
+    var pos = (before + pad + text + '\n\n').length;
+    textarea.focus();
+    textarea.setSelectionRange(pos, pos);
+    textarea.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+
+  // 上传一个文件并在光标处插入对应的 Markdown
+  function uploadAndInsert(file) {
+    var textarea = document.getElementById('id_text');
+    var status = document.getElementById('editor-upload-status');
+    if (!textarea) return;
+    if (status) {
+      status.textContent = '正在上传「' + file.name + '」…';
+      status.className = 'editor-upload-status uploading';
+    }
+    var fd = new FormData();
+    fd.append('file', file);
+    var token = currentToken();
+    var headers = {'X-Requested-With': 'XMLHttpRequest'};
+    if (token) {
+      headers['X-CSRFToken'] = token;
+      fd.append('csrfmiddlewaretoken', token);
+    }
+    fetch('{% url "upload_asset" %}', {
+      method: 'POST', body: fd, credentials: 'same-origin', headers: headers
+    }).then(function (r) {
+      if (r.status === 403) throw new Error('csrf');
+      return r.json();
+    }).then(function (d) {
+      if (d.ok) {
+        insertAtCursor(textarea, d.markdown);
+        if (status) {
+          status.textContent = '已插入「' + d.name + '」';
+          status.className = 'editor-upload-status ok';
+        }
+      } else if (status) {
+        status.textContent = d.error || '上传失败';
+        status.className = 'editor-upload-status err';
+      }
+    }).catch(function (err) {
+      if (status) {
+        status.textContent = (err && err.message === 'csrf')
+          ? '登录状态已过期，请刷新页面后重试'
+          : '上传失败，请重试';
+        status.className = 'editor-upload-status err';
+      }
+    });
+  }
+
+  // 「插入图片 / 插入文件」按钮（事件委托）
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-asset-kind]');
+    if (!btn || !btn.closest('#editor-toolbar')) return;
+    var input = document.getElementById('asset-file-input');
+    if (!input) return;
+    input.accept = btn.getAttribute('data-asset-kind') === 'image' ? 'image/*' : '';
+    input.value = '';
+    input.click();
+  });
+
+  // 文件选择后上传（事件委托；选完清空以便重复选择同一文件）
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'asset-file-input') return;
+    var file = e.target.files && e.target.files[0];
+    if (file) uploadAndInsert(file);
+    e.target.value = '';
+  });
+
+  // 粘贴剪贴板图片：补上合法扩展名后走同一上传流程；纯文本粘贴保持浏览器默认行为
+  var MIME_EXT = {
+    'image/png': '.png', 'image/jpeg': '.jpg', 'image/jpg': '.jpg',
+    'image/gif': '.gif', 'image/webp': '.webp', 'image/bmp': '.bmp',
+    'image/avif': '.avif', 'image/x-icon': '.ico'
+  };
+  document.addEventListener('paste', function (e) {
+    if (!e.target || e.target.id !== 'id_text') return;
+    var cd = e.clipboardData;
+    if (!cd || !cd.items) return;
+    var images = [];
+    for (var i = 0; i < cd.items.length; i++) {
+      var item = cd.items[i];
+      if (item.kind !== 'file') continue;
+      var type = (item.type || '').toLowerCase();
+      if (type.indexOf('image/') !== 0) continue;
+      var blob = item.getAsFile();
+      if (!blob) continue;
+      var ext = MIME_EXT[type] || '.png';
+      var name = (blob.name && /\.[A-Za-z0-9]+$/.test(blob.name))
+        ? blob.name : ('pasted-' + Date.now() + ext);
+      if (!/\.(png|jpe?g|gif|webp|bmp|avif|ico)$/i.test(name)) name += ext;
+      images.push(new File([blob], name, {type: type || 'image/png'}));
+    }
+    if (!images.length) return;  // 没有图片则正常粘贴文字
+    e.preventDefault();
+    images.forEach(uploadAndInsert);
+  });
+})();
+</script>

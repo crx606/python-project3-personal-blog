@@ -1,0 +1,59 @@
+<!-- 制作人员档案卡：展示脚本 / 画师 / 声优的姓名、简介、原站链接与参与作品 -->
+<article class="codex-card">
+  <div class="codex-top">
+    <div class="codex-head">
+      <div class="codex-kicker">制作人员档案 / STAFF PROFILE</div>
+      <h3 class="codex-title">{{ d.name }}</h3>
+      {% if d.latin %}<p class="codex-latin">{{ d.latin }}</p>{% endif %}
+      {% if d.aliases %}<div class="codex-facts"><div>别名：{{ d.aliases|join:'、' }}</div></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="codex-sparkle">✦</div>
+
+  {% if d.intro %}
+  <section class="codex-section">
+    <h4>人物简介</h4>
+    <p class="codex-intro">{{ d.intro }}</p>
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  <!-- 参与作品（点击跳转到游戏资料卡） -->
+  <section class="codex-section">
+    <h4>参与作品（共 {{ d.works|length }} 部）</h4>
+    <div class="codex-works">
+      {% for w in d.works %}
+        <div class="codex-work-item">
+          <a href="{% url 'codex' %}?mode=game&work={{ w.id }}" class="codex-work-main">
+            {% if w.cover %}
+              <img src="{% url 'game_cover' %}?url={{ w.cover|urlencode }}" alt="{{ w.title }} 封面" loading="lazy">
+            {% else %}
+              <span class="codex-work-empty">🎮</span>
+            {% endif %}
+            <span class="codex-work-text">
+              <strong>{{ w.title }}</strong>
+              <span class="muted">{{ w.original }}{% if w.roles %} · {{ w.roles|join:' / ' }}{% endif %}{% if w.date %} · {{ w.date }}{% endif %}</span>
+            </span>
+            <span class="codex-work-go">查游戏 →</span>
+          </a>
+          {% include 'blogs/codex_wish_btn.html' with wkind='game' wid=w.id wtitle=w.title woriginal=w.original wcover=w.cover wrating=w.ratings.vndb.score wegs=w.ratings.egs.score wvndb=w.ratings.vndb.score wbgm=w.ratings.bangumi.score %}
+        </div>
+      {% empty %}
+        <p class="muted">暂无参与作品资料。</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <footer class="codex-foot">
+    <p>来源：NextMoe·未萌（六源对齐）· 制作人员信息来自 VNDB / Bangumi / 批评空间</p>
+    <p>本卡由 {{ site.author_name }} 的博客整理 · 资料仅供参考</p>
+    {% if d.links.vndb or d.links.bangumi or d.links.egs %}
+      <p class="codex-links">
+        {% if d.links.vndb %}<a href="{{ d.links.vndb }}" target="_blank" rel="noopener">VNDB ↗</a>{% endif %}
+        {% if d.links.bangumi %}<a href="{{ d.links.bangumi }}" target="_blank" rel="noopener">Bangumi ↗</a>{% endif %}
+        {% if d.links.egs %}<a href="{{ d.links.egs }}" target="_blank" rel="noopener">批评空间 ↗</a>{% endif %}
+      </p>
+    {% endif %}
+  </footer>
+</article>

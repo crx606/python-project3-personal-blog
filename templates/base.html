@@ -1,0 +1,628 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.author_name }} 的博客{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'blogs/style.css' %}">
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <script>
+    // 页面加载前先应用已保存的主题，避免闪烁
+    (function () {
+      var t = localStorage.getItem('blog-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+  <!-- 阅读进度条 -->
+  <div class="reading-progress" id="reading-progress"></div>
+
+  <!-- 左侧竖排导航栏：左上角固定主题/音乐图标，板块入口悬停弹出子菜单 -->
+  <aside class="site-sidebar" id="site-sidebar">
+    <div class="sidebar-inner">
+      <div class="corner-tools">
+        <button type="button" class="icon-btn" id="theme-toggle" title="切换深/浅色主题" aria-label="切换主题">🌙</button>
+        <button type="button" class="icon-btn" id="music-toggle" title="音乐播放器" aria-label="音乐播放器">🎵</button>
+      </div>
+      <a class="brand" href="{% url 'index' %}">
+        <span class="brand-mark">{% if site.avatar_image %}<img src="{{ site.avatar_image.url }}" alt="{{ site.author_name }}">{% else %}{{ site.author_avatar }}{% endif %}</span>
+        <span>{{ site.author_name }} 的博客</span>
+      </a>
+      <nav class="nav" id="main-nav">
+        <a class="nav-main" href="{% url 'index' %}"><span class="nav-icon">🏠</span><span>首页</span></a>
+        <a class="nav-main" href="{% url 'about' %}"><span class="nav-icon">👤</span><span>关于我</span></a>
+        <a class="nav-main" href="{% url 'friends' %}"><span class="nav-icon">🔗</span><span>友链</span></a>
+        <a class="nav-main" href="{% url 'guestbook' %}"><span class="nav-icon">💬</span><span>留言板</span></a>
+        <!-- 书影游：悬停弹出书籍 / 影视 / 游戏板块 -->
+        <div class="nav-group">
+          <a class="nav-main" href="{% url 'collections' %}"><span class="nav-icon">📚</span><span>书影游</span><span class="nav-caret">▸</span></a>
+          <div class="submenu">
+            <div class="submenu-title">书影游 · 选择板块</div>
+            <a href="{% url 'collections' %}?kind=book" class="{% if request.GET.kind|default:'book' == 'book' %}active{% endif %}">📚 书籍 ({{ collection_counts.book }})</a>
+            <a href="{% url 'collections' %}?kind=movie" class="{% if request.GET.kind == 'movie' %}active{% endif %}">🎬 影视 ({{ collection_counts.movie }})</a>
+            <a href="{% url 'collections' %}?kind=game" class="{% if request.GET.kind == 'game' %}active{% endif %}">🎮 游戏 ({{ collection_counts.game }})</a>
+          </div>
+        </div>
+        <a class="nav-main" href="{% url 'game_scores' %}"><span class="nav-icon">🎮</span><span>查游戏评分</span></a>
+        <!-- 资料卡：悬停弹出全部资料模式 -->
+        <div class="nav-group">
+          <a class="nav-main" href="{% url 'codex' %}"><span class="nav-icon">🗂️</span><span>资料卡</span><span class="nav-caret">▸</span></a>
+          <div class="submenu">
+            <div class="submenu-title">资料卡 · 选择板块</div>
+            <a href="{% url 'codex' %}?mode=game" class="{% if request.GET.mode|default:'game' == 'game' %}active{% endif %}">🎮 游戏资料卡</a>
+            <a href="{% url 'codex' %}?mode=character" class="{% if request.GET.mode == 'character' %}active{% endif %}">👤 角色档案</a>
+            <a href="{% url 'codex' %}?mode=trait" class="{% if request.GET.mode == 'trait' %}active{% endif %}">🧬 属性找角色</a>
+            <a href="{% url 'codex' %}?mode=person" class="{% if request.GET.mode == 'person' %}active{% endif %}">✍️ 制作人员</a>
+            <a href="{% url 'codex' %}?mode=tag" class="{% if request.GET.mode == 'tag' %}active{% endif %}">🏷️ 标签搜游戏</a>
+            <a href="{% url 'codex' %}?mode=book" class="{% if request.GET.mode == 'book' %}active{% endif %}">📚 豆瓣书籍</a>
+            <a href="{% url 'codex' %}?mode=movie" class="{% if request.GET.mode == 'movie' %}active{% endif %}">🎬 豆瓣影视</a>
+            <a href="{% url 'codex' %}?mode=anime" class="{% if request.GET.mode == 'anime' %}active{% endif %}">📺 Bangumi 动漫</a>
+            <a href="{% url 'codex' %}?mode=anime_char" class="{% if request.GET.mode == 'anime_char' %}active{% endif %}">🧑 动漫角色</a>
+            <a href="{% url 'codex' %}?mode=anime_person" class="{% if request.GET.mode == 'anime_person' %}active{% endif %}">🎙 声优 / 监督</a>
+            <a href="{% url 'codex' %}?mode=company" class="{% if request.GET.mode == 'company' %}active{% endif %}">🏢 制作公司</a>
+          </div>
+        </div>
+        <a class="nav-main" href="{% url 'music_list' %}"><span class="nav-icon">🎵</span><span>音乐</span></a>
+        <a class="nav-main" href="{% url 'favorites' %}"><span class="nav-icon">⭐</span><span>收藏</span></a>
+        <a class="nav-main" href="{% url 'my_history' %}"><span class="nav-icon">🕒</span><span>我的记录</span></a>
+        {% if user.is_authenticated %}
+          <a class="nav-main" href="{% url 'new_post' %}"><span class="nav-icon">✍️</span><span>写文章</span></a>
+          <a class="nav-main" href="{% url 'drafts' %}"><span class="nav-icon">📝</span><span>草稿箱</span></a>
+          <a class="nav-main" href="{% url 'account_settings' %}"><span class="nav-icon">⚙️</span><span>账号设置</span></a>
+          {% if user.is_staff %}<a class="nav-main" href="{% url 'about_edit' %}"><span class="nav-icon">🖋️</span><span>改资料</span></a>{% endif %}
+          {% if user.is_staff %}<a class="nav-main" href="/admin/"><span class="nav-icon">🔧</span><span>后台</span></a>{% endif %}
+        {% endif %}
+      </nav>
+      <div class="sidebar-tools">
+        {% if user.is_authenticated %}
+          <a class="sidebar-user" href="{% url 'user_profile' username=user.username %}" title="查看我的个人主页"><span class="nav-icon">👤</span><span>{{ user.username }}</span></a>
+          <form method="post" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="sidebar-tool"><span class="nav-icon">🚪</span><span>退出登录</span></button>
+          </form>
+        {% else %}
+          <a class="sidebar-tool" href="{% url 'login' %}"><span class="nav-icon">🔑</span><span>登录</span></a>
+          <a class="sidebar-tool" href="{% url 'register' %}"><span class="nav-icon">✨</span><span>注册</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右上角消息提醒：收到新点赞、评论或回复时显示小红点 -->
+  {% if user.is_authenticated %}
+    <a class="notif-bell" href="{% url 'notifications' %}" id="notif-bell" title="消息提醒" aria-label="消息提醒">
+      🔔<span class="notif-badge"{% if not notification_unread %} hidden{% endif %}>{{ notification_unread|default:0 }}</span>
+    </a>
+  {% endif %}
+
+  <main class="container main">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}<li class="message">{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+    {% block scripts %}{% endblock %}
+  </main>
+
+  <!-- 订阅区块 -->
+  <section class="subscribe-band">
+    <div class="container subscribe-inner">
+      <div>
+        <h3>📬 订阅更新推送</h3>
+        <p>新文章发布时，第一时间送达你的邮箱。</p>
+      </div>
+      <form method="post" action="{% url 'subscribe' %}" class="subscribe-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <input type="email" name="email" class="form-control" placeholder="输入你的邮箱" required>
+        <button type="submit" class="btn btn-primary">订阅</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>{{ site.author_name }} 的博客 · 用 Django 精心搭建</p>
+      <p class="visit-badge">🌐 本站累计访问 <strong>{{ site.visit_count }}</strong> 次</p>
+      <p><a href="{% url 'api_posts' %}">文章 API</a> · <a href="/admin/">管理后台</a></p>
+    </div>
+  </footer>
+
+  <!-- 浮动音乐播放器（全站持续播放，切换页面不中断） -->
+  <div class="music-player" id="music-player" hidden>
+    <div class="music-head">
+      <span>🎵 音乐播放器</span>
+      <button class="icon-btn" id="music-list-toggle" title="查看音乐列表" aria-label="音乐列表">☰</button>
+      <button class="icon-btn" id="music-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="music-track" id="music-track">晨光 · Morning Glow</div>
+    <div class="music-controls">
+      <button id="music-prev" title="上一首">⏮</button>
+      <button id="music-play" title="播放/暂停">▶</button>
+      <button id="music-next" title="下一首">⏭</button>
+      <input type="range" id="music-volume" min="0" max="1" step="0.05" value="0.35" title="音量">
+    </div>
+    <div class="music-progress" id="music-progress" hidden>
+      <input type="range" id="music-seek" min="0" max="100" step="0.1" value="0" title="播放进度">
+    </div>
+    <div class="music-import-row">
+      <label class="music-import-btn" for="music-file">＋ 导入本地音频</label>
+      <input type="file" id="music-file" accept="audio/*" multiple hidden>
+      <button type="button" class="music-clear-btn" id="music-clear" hidden>清空导入</button>
+    </div>
+    <div class="music-list-panel" id="music-list-panel" hidden>
+      <div class="music-list-head">音乐列表 <span class="muted" id="music-list-count"></span></div>
+      <div class="music-list-items" id="music-list-items"></div>
+    </div>
+    <p class="music-tip" id="music-tip">后台曲目 + 内置轻音乐 + 本地导入，切页持续播放</p>
+  </div>
+
+  <script>
+    // ---------- 深/浅色主题切换 ----------
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      function syncIcon() {
+        var t = document.documentElement.getAttribute('data-theme');
+        btn.textContent = t === 'dark' ? '☀️' : '🌙';
+      }
+      syncIcon();
+      btn.addEventListener('click', function () {
+        var t = document.documentElement.getAttribute('data-theme');
+        var nt = t === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', nt);
+        localStorage.setItem('blog-theme', nt);
+        syncIcon();
+      });
+    })();
+
+    // ---------- 侧边栏悬停子菜单定位（fixed 定位，避免被侧边栏滚动容器裁切） ----------
+    (function () {
+      function positionSubmenus() {
+        document.querySelectorAll('#main-nav .nav-group').forEach(function (g) {
+          var menu = g.querySelector('.submenu');
+          var main = g.querySelector('.nav-main');
+          if (!menu || !main) return;
+          var r = main.getBoundingClientRect();
+          var top = r.top;
+          var h = menu.offsetHeight;
+          if (h > 0) top = Math.max(12, Math.min(top, window.innerHeight - h - 12));
+          menu.style.left = (r.right + 8) + 'px';
+          menu.style.top = top + 'px';
+        });
+      }
+      document.querySelectorAll('#main-nav .nav-group').forEach(function (g) {
+        g.addEventListener('mouseenter', positionSubmenus);
+        g.addEventListener('focusin', positionSubmenus);
+      });
+      window.addEventListener('resize', positionSubmenus);
+      positionSubmenus();
+    })();
+
+    // ---------- 阅读进度条 ----------
+    (function () {
+      var bar = document.getElementById('reading-progress');
+      function update() {
+        var h = document.documentElement;
+        var max = h.scrollHeight - h.clientHeight;
+        var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+        bar.style.width = pct.toFixed(1) + '%';
+      }
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+    })();
+
+    // ---------- 音乐播放器（后台曲目 + 内置合成轻音乐 + 本地导入，全站持续播放） ----------
+    (function () {
+      var panel = document.getElementById('music-player');
+      var toggle = document.getElementById('music-toggle');
+      var playBtn = document.getElementById('music-play');
+      var prevBtn = document.getElementById('music-prev');
+      var nextBtn = document.getElementById('music-next');
+      var closeBtn = document.getElementById('music-close');
+      var listToggle = document.getElementById('music-list-toggle');
+      var listPanel = document.getElementById('music-list-panel');
+      var listItems = document.getElementById('music-list-items');
+      var listCount = document.getElementById('music-list-count');
+      var vol = document.getElementById('music-volume');
+      var trackLabel = document.getElementById('music-track');
+      var tip = document.getElementById('music-tip');
+      var fileInput = document.getElementById('music-file');
+      var clearBtn = document.getElementById('music-clear');
+      var progressWrap = document.getElementById('music-progress');
+      var seek = document.getElementById('music-seek');
+      var audio = new Audio();
+      audio.preload = 'metadata';
+      audio.volume = parseFloat(vol.value);
+
+      var builtin = [
+        { kind: 'synth', name: '晨光 · Morning Glow', notes: [261.6, 329.6, 392.0, 523.3, 392.0, 329.6], tempo: 0.55 },
+        { kind: 'synth', name: '微风 · Gentle Breeze', notes: [293.7, 349.2, 440.0, 587.3, 440.0, 349.2], tempo: 0.65 },
+        { kind: 'synth', name: '夜曲 · Quiet Night', notes: [220.0, 261.6, 329.6, 440.0, 329.6, 261.6], tempo: 0.75 }
+      ];
+      var serverTracks = [];
+      var localTracks = [];
+      function allTracks() { return serverTracks.concat(localTracks, builtin); }
+      var idx = 0, ctx = null, timer = null, playing = false, step = 0;
+      var STORE_KEY = 'blog-music-state';
+      var pendingTime = 0;  // 整页刷新后待恢复的断点位置，切歌时清零
+
+      function saveState() {
+        try {
+          sessionStorage.setItem(STORE_KEY, JSON.stringify({
+            idx: idx, playing: playing, volume: parseFloat(vol.value),
+            time: audio.currentTime || 0, step: step
+          }));
+        } catch (e) {}
+      }
+      function loadState() {
+        try { return JSON.parse(sessionStorage.getItem(STORE_KEY) || '{}'); }
+        catch (e) { return {}; }
+      }
+
+      function ensureCtx() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+      }
+      function playNote(freq) {
+        if (!ctx) return;
+        var tr = allTracks()[idx];
+        if (!tr || tr.kind !== 'synth') return;
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(parseFloat(vol.value) * 0.3, ctx.currentTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + tr.tempo * 0.9);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + tr.tempo);
+      }
+      function tick() {
+        var tr = allTracks()[idx];
+        if (!tr || tr.kind !== 'synth') return;
+        playNote(tr.notes[step % tr.notes.length]);
+        step++;
+      }
+      function renderList() {
+        var tracks = allTracks();
+        listCount.textContent = '(' + tracks.length + ' 首)';
+        listItems.innerHTML = '';
+        tracks.forEach(function (tr, i) {
+          var row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'music-list-item' + (i === idx ? ' active' : '');
+          var label = tr.name + (tr.artist ? ' · ' + tr.artist : '');
+          row.textContent = (i + 1) + '. ' + label;
+          row.addEventListener('click', function () { selectTrack(i); });
+          listItems.appendChild(row);
+        });
+      }
+      function syncUi() {
+        var tracks = allTracks();
+        var tr = tracks[idx];
+        trackLabel.textContent = tr ? tr.name : '暂无曲目';
+        var isFile = tr && (tr.kind === 'file' || tr.kind === 'server');
+        progressWrap.hidden = !isFile;
+        if (!isFile) seek.value = 0;
+        renderList();
+      }
+      // 切歌/重选曲目时把进度归零，确保新曲目从头播放
+      function resetProgress() {
+        try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+        seek.value = 0;
+        pendingTime = 0;
+      }
+      function start() {
+        var tracks = allTracks();
+        if (!tracks.length) return;
+        var tr = tracks[idx];
+        playing = true; playBtn.textContent = '⏸';
+        if (tr.kind === 'file' || tr.kind === 'server') {
+          if (audio.src !== new URL(tr.url, location.href).href) {
+            audio.src = tr.url;
+            seek.value = 0;
+          }
+          audio.play().catch(function () { stop(); tip.textContent = '无法播放该音频，请换一个文件'; });
+        } else {
+          audio.pause();
+          ensureCtx();
+          tick(); timer = setInterval(tick, tr.tempo * 1000);
+        }
+        saveState();
+      }
+      function stop() {
+        playing = false; playBtn.textContent = '▶';
+        if (timer) { clearInterval(timer); timer = null; }
+        audio.pause();
+        saveState();
+      }
+      function switchTrack(delta) {
+        var tracks = allTracks();
+        if (!tracks.length) return;
+        var wasPlaying = playing;  // stop() 会清空 playing，需先记下切歌前的播放状态
+        stop();
+        idx = (idx + delta + tracks.length) % tracks.length;
+        step = 0;
+        resetProgress();
+        syncUi();
+        if (wasPlaying) start(); else saveState();
+      }
+      function selectTrack(i) {
+        stop();
+        idx = i; step = 0;
+        resetProgress();
+        syncUi();
+        start();
+      }
+      // 供音乐列表页调用：播放指定后台音频
+      window.blogPlayUrl = function (url, title) {
+        var tracks = allTracks();
+        for (var i = 0; i < tracks.length; i++) {
+          if (tracks[i].kind === 'server' && tracks[i].url === url) { selectTrack(i); return; }
+        }
+        tracks.unshift({ kind: 'server', name: title || '音频', url: url, artist: '' });
+        selectTrack(0);
+      };
+
+      // 加载后台曲目
+      function loadServerTracks(callback) {
+        fetch('{% url 'api_music' %}').then(function (r) { return r.json(); })
+          .then(function (data) {
+            serverTracks = (data.tracks || []).map(function (t) {
+              return { kind: 'server', name: t.title, artist: t.artist, url: t.url };
+            });
+            callback();
+          }).catch(callback);
+      }
+
+      // 导入本地音频文件（多选，blob URL 播放，不上传服务器）
+      fileInput.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(fileInput.files || []);
+        if (!files.length) return;
+        var first = serverTracks.length + localTracks.length;
+        files.forEach(function (f) {
+          localTracks.push({
+            kind: 'file',
+            name: f.name.replace(/\.[^.]+$/, ''),
+            url: URL.createObjectURL(f)
+          });
+        });
+        clearBtn.hidden = false;
+        tip.textContent = '已导入 ' + localTracks.length + ' 首本地音频（仅本次会话有效）';
+        selectTrack(first);
+        fileInput.value = '';
+      });
+      clearBtn.addEventListener('click', function () {
+        stop();
+        localTracks.forEach(function (t) { URL.revokeObjectURL(t.url); });
+        localTracks = [];
+        resetProgress();
+        syncUi();
+        saveState();
+        clearBtn.hidden = true;
+        tip.textContent = '后台曲目 + 内置轻音乐 + 本地导入，切页持续播放';
+      });
+      var lastSave = 0;
+      audio.addEventListener('timeupdate', function () {
+        if (audio.duration) seek.value = (audio.currentTime / audio.duration) * 100;
+        // 每 2 秒记录一次播放进度，整页刷新后可从断点续播
+        var now = Date.now();
+        if (now - lastSave > 2000) { lastSave = now; saveState(); }
+      });
+      audio.addEventListener('ended', function () { switchTrack(1); });
+      seek.addEventListener('input', function () {
+        if (audio.duration) audio.currentTime = (parseFloat(seek.value) / 100) * audio.duration;
+        saveState();
+      });
+      vol.addEventListener('input', function () { audio.volume = parseFloat(vol.value); saveState(); });
+
+      toggle.addEventListener('click', function () { panel.hidden = !panel.hidden; });
+      listToggle.addEventListener('click', function () { listPanel.hidden = !listPanel.hidden; });
+      closeBtn.addEventListener('click', function () { panel.hidden = true; });
+      playBtn.addEventListener('click', function () { playing ? stop() : start(); });
+      prevBtn.addEventListener('click', function () { switchTrack(-1); });
+      nextBtn.addEventListener('click', function () { switchTrack(1); });
+
+      // 初始化：恢复会话状态 + 加载后台曲目
+      var st = loadState();
+      if (st.volume !== undefined) vol.value = st.volume;
+      // 音频元数据加载完成后再跳转进度，避免 duration 为 NaN 导致恢复失败
+      pendingTime = st.time || 0;
+      audio.addEventListener('loadedmetadata', function () {
+        if (!pendingTime) return;
+        if (audio.duration && pendingTime < audio.duration) {
+          try { audio.currentTime = pendingTime; } catch (e) {}
+        }
+        pendingTime = 0;
+      });
+      loadServerTracks(function () {
+        idx = Math.min(st.idx || 0, Math.max(allTracks().length - 1, 0));
+        step = st.step || 0;  // 内置合成曲目恢复节拍，避免从头播放
+        syncUi();
+        if (st.playing) start();
+      });
+      syncUi();
+    })();
+
+    // ---------- 右上角消息提醒：定时查询未读数并更新小红点 ----------
+    (function () {
+      if (!document.getElementById('notif-bell')) return;
+      function syncBadge(n) {
+        var badge = document.querySelector('.notif-bell .notif-badge');
+        if (!badge) return;
+        badge.textContent = n > 99 ? '99+' : String(n);
+        badge.hidden = !n;
+      }
+      window.blogSyncNotifBadge = syncBadge;
+      function poll() {
+        fetch('{% url 'api_notifications' %}', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.ok) syncBadge(d.unread); })
+          .catch(function () {});
+      }
+      setInterval(poll, 12000);
+    })();
+
+    // ---------- PJAX：站内链接与表单局部刷新 <main>，保证音乐播放器全站不中断 ----------
+    (function () {
+      var API = 'XMLHttpRequest';
+      function runScripts(container) {
+        container.querySelectorAll('script').forEach(function (old) {
+          var s = document.createElement('script');
+          if (old.src) s.src = old.src;
+          else s.textContent = old.textContent;
+          document.body.appendChild(s).remove();
+        });
+      }
+      // 侧边栏高亮：按目标地址匹配最长导航路径，PJAX 局部刷新后也能同步
+      function updateSidebarActive(targetUrl) {
+        var target = new URL(targetUrl || location.href, location.href);
+        var path = target.pathname.replace(/\/+$/, '') || '/';
+        var best = null, bestLen = -1;
+        document.querySelectorAll('#main-nav a.nav-main').forEach(function (a) {
+          var p = new URL(a.href, location.href).pathname.replace(/\/+$/, '') || '/';
+          var match = (p === path) || (p !== '/' && path.indexOf(p + '/') === 0);
+          if (match && p.length > bestLen) { bestLen = p.length; best = a; }
+        });
+        document.querySelectorAll('#main-nav a.nav-main').forEach(function (a) {
+          a.classList.toggle('active', a === best);
+        });
+        // 同步悬停子菜单里的板块高亮（书影游 ?kind= / 资料卡 ?mode=）
+        // PJAX 只替换 <main>，侧边栏不会重渲染，需按目标 URL 参数手动更新
+        document.querySelectorAll('#main-nav .nav-group').forEach(function (g) {
+          var main = g.querySelector('a.nav-main');
+          if (!main) return;
+          var mp = new URL(main.href, location.href).pathname.replace(/\/+$/, '') || '/';
+          if (!(path === mp || (mp !== '/' && path.indexOf(mp + '/') === 0))) return;
+          var key = mp === '/collections' ? 'kind' : (mp === '/codex' ? 'mode' : null);
+          if (!key) return;
+          var fallback = key === 'kind' ? 'book' : 'game';  // 与后端视图默认值一致
+          var val = target.searchParams.get(key) || fallback;
+          var links = g.querySelectorAll('.submenu a');
+          var hit = false;
+          links.forEach(function (a) {
+            var active = new URL(a.href, location.href).searchParams.get(key) === val;
+            a.classList.toggle('active', active);
+            if (active) hit = true;
+          });
+          // 非法参数时回退到默认板块
+          if (!hit) {
+            links.forEach(function (a) {
+              a.classList.toggle('active', new URL(a.href, location.href).searchParams.get(key) === fallback);
+            });
+          }
+        });
+      }
+      // 用返回的完整 HTML 替换当前 <main>，并同步标题与地址栏
+      function swapMain(html, url, push) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var newMain = doc.querySelector('main');
+        var curMain = document.querySelector('main');
+        if (!newMain || !curMain) { location.href = url; return false; }
+        curMain.innerHTML = newMain.innerHTML;
+        if (doc.title) document.title = doc.title;
+        // 修改昵称后同步侧边栏显示的当前用户名，无需整页刷新
+        var newUser = doc.querySelector('.sidebar-user span:last-child');
+        var curUser = document.querySelector('.sidebar-user span:last-child');
+        if (newUser && curUser) curUser.textContent = newUser.textContent;
+        // 打开消息中心后同步右上角小红点（铃铛在 <main> 外，不会随局部刷新更新）
+        var newBadge = doc.querySelector('.notif-bell .notif-badge');
+        var curBadge = document.querySelector('.notif-bell .notif-badge');
+        if (newBadge && curBadge) {
+          curBadge.textContent = newBadge.textContent;
+          curBadge.hidden = newBadge.hidden;
+        }
+        // 改昵称/密码会轮换 CSRF token，同步到侧边栏退出与页脚订阅等表单
+        var newToken = newMain.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (newToken && newToken.value) {
+          document.querySelectorAll('input[name="csrfmiddlewaretoken"]').forEach(function (t) {
+            t.value = newToken.value;
+          });
+        }
+        runScripts(curMain);
+        if (push) history.pushState({}, '', url);
+        updateSidebarActive(url);
+        window.scrollTo(0, 0);
+        return true;
+      }
+      // 需要整页刷新的路径：后台、登录/退出/注册（导航与登录态变化）、媒体与接口
+      // 账号设置仅改昵称/密码且保持登录，走局部刷新以保证音乐播放器不中断
+      function isFullPage(pathname) {
+        var p = pathname.replace(/\/+$/, '');
+        return p.startsWith('/admin') || p === '/accounts/login'
+            || p === '/accounts/logout' || p === '/accounts/register'
+            || p.startsWith('/media') || p.startsWith('/api');
+      }
+
+      // 1) 站内链接点击
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest('a[href]');
+        if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+        var url = new URL(a.href, location.href);
+        if (url.origin !== location.origin || isFullPage(url.pathname) || url.hash) return;
+        e.preventDefault();
+        fetch(url.href, { headers: { 'X-Requested-With': API } })
+          .then(function (r) { return r.text(); })
+          .then(function (html) { swapMain(html, url.href, true); })
+          .catch(function () { location.href = url.href; });
+      });
+
+      // 2) 站内表单提交（搜索 GET、文章发布/编辑 POST、评论/解锁/删除等）
+      //    只处理 <main> 内的表单，避免影响顶部登录/退出与订阅表单
+      document.addEventListener('submit', function (e) {
+        if (e.defaultPrevented) return;  // 例如删除评论的 confirm 取消
+        var form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+        // 只处理 <main> 内的表单和页脚订阅表单，避免影响顶部登录/退出
+        if (!form.closest('main') && !form.classList.contains('subscribe-form')) return;
+        if (form.target === '_blank' || form.hasAttribute('data-no-pjax')) return;
+        var method = (form.getAttribute('method') || 'get').toUpperCase();
+        var action = new URL(form.getAttribute('action') || location.pathname, location.href);
+        if (action.origin !== location.origin || isFullPage(action.pathname)) return;
+        e.preventDefault();
+        var body = new FormData(form);
+        // 带上被点击的提交按钮（若它有 name/value），保持与普通表单一致
+        if (e.submitter && e.submitter.name) body.append(e.submitter.name, e.submitter.value);
+        var options = { method: method, headers: { 'X-Requested-With': API }, redirect: 'follow' };
+        var targetUrl = action.href;
+        if (method === 'GET') {
+          var params = new URLSearchParams();
+          body.forEach(function (v, k) { params.append(k, v); });
+          targetUrl = action.pathname + '?' + params.toString();
+          options = { headers: { 'X-Requested-With': API } };
+        } else {
+          // multipart/form-data 不手动设置 Content-Type，由浏览器补 boundary
+          options.body = body;
+        }
+        fetch(targetUrl, options)
+          .then(function (r) {
+            // 跟随重定向后，地址栏同步到最终页面（如保存文章后跳到文章详情）
+            return r.text().then(function (html) {
+              var ok = swapMain(html, r.url || targetUrl, true);
+              // 订阅表单在 <main> 外，局部刷新不会重置它，手动清空邮箱
+              if (ok && form.classList.contains('subscribe-form')) {
+                var email = form.querySelector('input[type=email]');
+                if (email) email.value = '';
+              }
+            });
+          })
+          .catch(function () { location.href = targetUrl; });
+      });
+
+      // 3) 浏览器前进 / 后退
+      window.addEventListener('popstate', function () {
+        fetch(location.href, { headers: { 'X-Requested-With': API } })
+          .then(function (r) { return r.text(); })
+          .then(function (html) { swapMain(html, location.href, false); })
+          .catch(function () { location.reload(); });
+      });
+
+      updateSidebarActive();
+    })();
+  </script>
+</body>
+</html>

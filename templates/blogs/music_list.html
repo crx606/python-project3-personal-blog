@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}音乐列表 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h2>🎵 音乐列表</h2>
+  <p class="muted">以下曲目由博主在后台上传，点击「播放」即可在全站边逛边听；也可在右上角 🎵 打开浮动播放器查看完整歌单。</p>
+</div>
+
+{% if tracks %}
+  <div class="music-list">
+    {% for t in tracks %}
+      <div class="music-list-row">
+        <span class="music-list-no">{{ forloop.counter }}</span>
+        <span class="music-list-title">
+          <strong>{{ t.title }}</strong>
+          {% if t.artist %}<span class="muted"> · {{ t.artist }}</span>{% endif %}
+        </span>
+        <button type="button" class="btn btn-sm btn-primary music-list-play"
+                data-url="{{ t.audio.url }}" data-title="{{ t.title }}">▶ 播放</button>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty card">后台还没有上传音乐。站主可在「后台 → 音乐曲目」中添加音频文件，前台即可播放。</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  document.querySelectorAll('.music-list-play').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (typeof window.blogPlayUrl === 'function') {
+        window.blogPlayUrl(btn.dataset.url, btn.dataset.title);
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

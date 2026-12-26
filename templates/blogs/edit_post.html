@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}编辑文章 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <p class="eyebrow">{% if post.is_draft %}<a href="{% url 'drafts' %}">← 返回草稿箱</a>{% else %}<a href="{% url 'post_detail' post.id %}">← 返回文章</a>{% endif %}</p>
+  <h1>{% if post.is_draft %}编辑草稿{% else %}编辑文章{% endif %}</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+      {% if field.name == 'categories' %}
+        {% include 'blogs/post_categories_field.html' %}
+      {% elif field.name == 'new_categories' %}
+        {% if is_site_owner %}
+          <div class="field">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {{ field.help_text }}
+            {{ field.errors }}
+          </div>
+        {% else %}
+          <p class="muted" style="font-size:.84rem;">仅站主可新建分类，请从上方勾选已有分类。</p>
+        {% endif %}
+      {% else %}
+        <div class="field">
+          <label>{{ field.label }}</label>
+          {% if field.name == 'text' %}{% include 'blogs/post_editor_toolbar.html' %}{% endif %}
+          {{ field }}
+          {{ field.help_text }}
+          {{ field.errors }}
+        </div>
+      {% endif %}
+    {% endfor %}
+    {% include 'blogs/post_attachments_field.html' %}
+    <div class="form-actions">
+      {% if post.is_draft %}
+        <button type="submit" name="action" value="publish" class="btn btn-primary">发布文章</button>
+        <button type="submit" name="action" value="draft" class="btn btn-ghost">保存草稿</button>
+        <a class="btn btn-ghost" href="{% url 'drafts' %}">返回草稿箱</a>
+      {% else %}
+        <button type="submit" name="action" value="publish" class="btn btn-primary">保存修改</button>
+        <button type="submit" name="action" value="draft" class="btn btn-ghost">存为草稿</button>
+        <a class="btn btn-ghost" href="{% url 'post_detail' post.id %}">取消</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

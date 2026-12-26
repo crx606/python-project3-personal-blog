@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}写新文章 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <p class="eyebrow"><a href="{% url 'index' %}">← 返回首页</a></p>
+  <h1>发布新文章</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+      {% if field.name == 'categories' %}
+        {% include 'blogs/post_categories_field.html' %}
+      {% elif field.name == 'new_categories' %}
+        {% if is_site_owner %}
+          <div class="field">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {{ field.help_text }}
+            {{ field.errors }}
+          </div>
+        {% else %}
+          <p class="muted" style="font-size:.84rem;">仅站主可新建分类，请从上方勾选已有分类。</p>
+        {% endif %}
+      {% else %}
+        <div class="field">
+          <label>{{ field.label }}</label>
+          {% if field.name == 'text' %}{% include 'blogs/post_editor_toolbar.html' %}{% endif %}
+          {{ field }}
+          {{ field.help_text }}
+          {{ field.errors }}
+        </div>
+      {% endif %}
+    {% endfor %}
+    {% include 'blogs/post_attachments_field.html' %}
+    <div class="form-actions">
+      <button type="submit" name="action" value="publish" class="btn btn-primary">发布</button>
+      <button type="submit" name="action" value="draft" class="btn btn-ghost">保存草稿</button>
+      <a class="btn btn-ghost" href="{% url 'drafts' %}">草稿箱</a>
+      <a class="btn btn-ghost" href="{% url 'index' %}">取消</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

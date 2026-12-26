@@ -1,0 +1,35 @@
+=== 场景 1：游客打开首页并阅读文章 ===
+GET / -> 200
+存在作者介绍 Yaegaki Erika： True
+存在初始文章 1： True
+存在初始文章 2： True
+存在全文与导航： True
+
+=== 场景 2：游客尝试发布或编辑 ===
+GET /posts/new/ -> 302 Location: /accounts/login/?next=/posts/new/
+GET /posts/30/edit/ -> 302 Location: /accounts/login/?next=/posts/30/edit/
+
+=== 场景 3：Yaegaki_Erika 发布文章并修改其标题 ===
+Yaegaki_Erika 登录 -> (302, '/')
+POST /posts/new/ -> 302 Location: /posts/31/
+GET /posts/31/ -> 200，包含原始标题： True
+目录自动生成： True
+POST /posts/31/edit/ -> 302 Location: /posts/31/
+游客 GET /posts/31/ -> 200，显示新标题： True
+
+=== 场景 4：Kai 尝试编辑 Yaegaki_Erika 的文章 ===
+Kai 登录 -> (302, '/')
+POST /posts/31/edit/ -> 403
+显示拒绝提示： True
+标题仍为 Yaegaki_Erika 编辑后的标题： True
+未授权标题不存在： True
+
+=== 场景 5：扩展功能抽查 ===
+按阅读量排序： True
+全文搜索： True
+文章 API： True
+书单： True
+友链与申请： True
+留言板： True
+
+全部场景通过

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load blog_extras %}
+{% block title %}账号设置 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <p class="eyebrow"><a href="{% url 'index' %}">← 返回首页</a></p>
+  <h1>⚙️ 账号设置</h1>
+  <p class="muted">当前昵称：<strong>{{ user.username }}</strong>。昵称与密码均可自行修改；改昵称后旧昵称即刻释放，其他用户可用于注册新账号。</p>
+
+  <h2 style="margin-top:26px;">个人主页隐私</h2>
+  <p class="muted">点击头像或昵称可进入个人主页，查看你发布的文章、书影游评价、关注列表与粉丝列表。这里可分别设置是否对其他用户公开（自己始终可见）。</p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="privacy">
+    {% for field in privacy_form %}
+      <div class="field privacy-field">
+        <label for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+        {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">保存隐私设置</button>
+    </div>
+  </form>
+
+  <h2 style="margin-top:30px;">个人头像</h2>
+  <div class="avatar-preview">
+    {% with img=user|avatar_url:user.username %}
+      {% if img %}
+        <img src="{{ img }}" alt="{{ user.username }}">
+      {% else %}
+        <span class="user-avatar user-avatar-md {{ user.username|avatar_tone }}">{{ user.username|avatar_initial }}</span>
+      {% endif %}
+    {% endwith %}
+    <span class="muted">上传后，你发布的文章与评论旁都会显示这个头像。</span>
+  </div>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="avatar">
+    {% for field in avatar_form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+        {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">保存头像</button>
+    </div>
+  </form>
+
+  <h2 style="margin-top:30px;">修改昵称</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="profile">
+    <div class="field">
+      <label for="{{ profile_form.username.id_for_label }}">{{ profile_form.username.label }}</label>
+      {{ profile_form.username }}
+      {{ profile_form.username.errors }}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">保存昵称</button>
+    </div>
+  </form>
+
+  <h2 style="margin-top:30px;">修改密码</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="password">
+    {% for field in password_form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">修改密码</button>
+    </div>
+  </form>
+
+  <div class="danger-zone">
+    <h2>注销账号</h2>
+    <p class="muted">注销后，你的账号、发布的文章、评论、书影游清单、关注关系与消息记录将被永久删除且无法恢复。请输入当前登录密码确认。</p>
+    <form method="post" action="{% url 'delete_account' %}" data-no-pjax
+          onsubmit="return confirm('确定永久注销账号「{{ user.username }}」吗？此操作不可恢复。');">
+      {% csrf_token %}
+      <div class="field">
+        <label for="delete-account-password">当前密码</label>
+        <input type="password" id="delete-account-password" name="password" class="form-control"
+               placeholder="输入当前密码以确认注销" required>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger">永久注销我的账号</button>
+      </div>
+    </form>
+  </div>
+
+  {% if is_site_owner %}
+    <div class="danger-zone" style="margin-top:22px;">
+      <h2>站主管理 · 注销其他用户账号</h2>
+      <p class="muted">仅站主可见。注销后，该用户的文章、评论、书影游清单与关注关系将一并删除，不可恢复。</p>
+      {% if manageable_users %}
+        <div class="manage-user-list">
+          {% for u in manageable_users %}
+            <div class="manage-user-item">
+              {% include 'blogs/_avatar.html' with identity=u name=u.get_username size='sm' %}
+              <span class="user-name-link">{{ u.get_username }}</span>
+              <form method="post" action="{% url 'delete_user_account' u.get_username %}" data-no-pjax
+                    onsubmit="return confirm('确定永久注销用户「{{ u.get_username }}」吗？此操作不可恢复。');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">注销账号</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">目前没有其他注册用户。</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+<!-- 随文章一起上传的附件（可多选，图片与文件/压缩包均可） -->
+<div class="field post-attachments-field">
+  <label for="id_attachments">📦 文章附件（可多选）</label>
+  <input type="file" name="attachments" id="id_attachments" multiple class="form-control">
+  <span class="help-text muted">可一次选择多张图片、文档或压缩包（zip / rar / 7z 等）；保存后会显示在文章末尾的附件区，单文件 ≤ 50 MB。</span>
+</div>
+{% if attachments %}
+  <div class="field existing-attachments">
+    <label>已上传的附件（勾选后保存可删除）</label>
+    <div class="existing-attachment-list">
+      {% for att in attachments %}
+        <label class="existing-attachment">
+          <input type="checkbox" name="del_attachment" value="{{ att.id }}">
+          {% if att.is_image %}<img src="{{ att.file.url }}" alt="{{ att.display_name }}">{% else %}<span class="att-icon">📄</span>{% endif %}
+          <span class="att-name">{{ att.display_name }}</span>
+          <span class="muted">{{ att.size_human }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}

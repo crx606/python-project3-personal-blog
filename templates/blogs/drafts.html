@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}草稿箱 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<section class="card">
+  <p class="eyebrow"><a href="{% url 'index' %}">← 返回首页</a></p>
+  <h1>📝 草稿箱 <span class="count">({{ posts|length }})</span></h1>
+  <p class="muted">这里只显示你自己的草稿，游客和其他访客都看不到。可以继续编辑，或一键发布到博客。</p>
+  <div style="margin-top:18px;">
+    {% for post in posts %}
+      <div class="history-row">
+        <div class="history-main">
+          <strong class="history-title">{{ post.display_title }}</strong>
+          <div class="history-meta">
+            <time>{{ post.date_added|date:'Y年n月j日 H:i' }}</time>
+            {% if post.is_encrypted %}<span class="dot">·</span><span>🔒 加密</span>{% endif %}
+            {% for c in post.categories.all %}<span class="dot">·</span><span>{{ c.name }}</span>{% endfor %}
+          </div>
+          <p class="post-summary" style="margin:6px 0 0;">{{ post.card_summary }}</p>
+        </div>
+        <div class="draft-actions">
+          <a class="btn btn-sm btn-ghost" href="{% url 'edit_post' post.id %}">继续编辑</a>
+          <form method="post" action="{% url 'publish_draft' post.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-primary">发布</button>
+          </form>
+          <form method="post" action="{% url 'delete_draft' post.id %}"
+                onsubmit="return confirm('确定删除这篇草稿吗？删除后无法恢复。');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-ghost">删除</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="muted">还没有草稿。写文章时点「保存草稿」，就能把未完成的内容先存在这里。</p>
+      <a class="btn btn-primary" href="{% url 'new_post' %}">＋ 写新文章</a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+<!-- 属性档案卡：展示带某属性的角色，点击角色可进入角色档案 -->
+<article class="codex-card">
+  <div class="codex-top">
+    <div class="codex-head">
+      <div class="codex-kicker">属性档案 / TRAIT PROFILE</div>
+      <h3 class="codex-title">{{ d.trait.name|default:'角色属性' }}</h3>
+      {% if d.trait.group %}<span class="codex-code">{{ d.trait.group }}</span>{% endif %}
+      <div class="codex-facts"><div>共找到 {{ d.items|length }} 位带该属性的角色（展示前 {{ d.items|length }} 位）</div></div>
+    </div>
+  </div>
+
+  <div class="codex-sparkle">✦</div>
+
+  <section class="codex-section">
+    <h4>相关角色</h4>
+    <div class="trait-char-grid">
+      {% for c in d.items %}
+        <a href="{% url 'codex' %}?mode=character&char={{ c.id }}" class="trait-char-card">
+          {% if c.image %}
+            <img src="{% url 'game_cover' %}?url={{ c.image|urlencode }}" alt="{{ c.name }} 头像" loading="lazy">
+          {% else %}
+            <span class="trait-char-empty">👤</span>
+          {% endif %}
+          <span class="trait-char-name">{{ c.name }}</span>
+          {% if c.latin %}<span class="muted trait-char-latin">{{ c.latin }}</span>{% endif %}
+          {% if c.code %}<span class="trait-char-code">{{ c.code }}</span>{% endif %}
+        </a>
+      {% empty %}
+        <p class="muted">暂无带该属性的角色资料。</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <footer class="codex-foot">
+    <p>来源：NextMoe·未萌（六源对齐）· 角色属性检索</p>
+    <p>本卡由 {{ site.author_name }} 的博客整理 · 如需精确查找可在上方搜索属性名</p>
+  </footer>
+</article>

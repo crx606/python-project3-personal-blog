@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}修改自我介绍 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <p class="eyebrow"><a href="{% url 'about' %}">← 返回关于我</a></p>
+  <h1>修改个人资料</h1>
+  <p class="muted">这里的内容会显示在首页、关于我页面与页脚，保存后立即生效。</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        <label>{{ field.label }}</label>
+        {% if field.name == 'avatar_image' and site.avatar_image %}
+          <div class="avatar-preview">
+            <img src="{{ site.avatar_image.url }}" alt="当前头像">
+            <span class="muted">当前头像（上传新图片可替换，或勾选下方「清除」）</span>
+          </div>
+        {% endif %}
+        {{ field }}
+        {{ field.help_text }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">保存修改</button>
+      <a class="btn btn-ghost" href="{% url 'about' %}">取消</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

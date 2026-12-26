@@ -1,0 +1,68 @@
+<!-- 标签档案卡：展示标签信息、父/子标签与带该标签的代表作品 -->
+<article class="codex-card">
+  <div class="codex-top">
+    <div class="codex-head">
+      <div class="codex-kicker">标签档案 / TAG PROFILE</div>
+      <h3 class="codex-title"># {{ d.name }}</h3>
+      <span class="codex-code">共 {{ d.work_count }} 部作品</span>
+      {% if d.parents %}
+        <div class="codex-facts">
+          <div>上位标签：
+            {% for p in d.parents %}<a href="{% url 'codex' %}?mode=tag&tag={{ p.id }}" class="codex-link">{{ p.name }}</a>{% if not forloop.last %}、{% endif %}{% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="codex-sparkle">✦</div>
+
+  {% if d.intro %}
+  <section class="codex-section">
+    <h4>标签说明</h4>
+    <p class="codex-intro">{{ d.intro }}</p>
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  <!-- 带该标签的代表作品（点击跳转到游戏资料卡） -->
+  <section class="codex-section">
+    <h4>相关作品（展示 {{ d.works|length }} 部）</h4>
+    <div class="codex-works">
+      {% for w in d.works %}
+        <div class="codex-work-item">
+          <a href="{% url 'codex' %}?mode=game&work={{ w.id }}" class="codex-work-main">
+            {% if w.cover %}
+              <img src="{% url 'game_cover' %}?url={{ w.cover|urlencode }}" alt="{{ w.title }} 封面" loading="lazy">
+            {% else %}
+              <span class="codex-work-empty">🎮</span>
+            {% endif %}
+            <span class="codex-work-text">
+              <strong>{{ w.title }}</strong>
+              <span class="muted">{{ w.original }}{% if w.date %} · {{ w.date }}{% endif %} · EGS {{ w.ratings.egs.score|default_if_none:'—' }} / VNDB {{ w.ratings.vndb.score|default_if_none:'—' }} / BGM {{ w.ratings.bangumi.score|default_if_none:'—' }}</span>
+            </span>
+            <span class="codex-work-go">查游戏 →</span>
+          </a>
+          {% include 'blogs/codex_wish_btn.html' with wkind='game' wid=w.id wtitle=w.title woriginal=w.original wcover=w.cover wrating=w.ratings.vndb.score wegs=w.ratings.egs.score wvndb=w.ratings.vndb.score wbgm=w.ratings.bangumi.score %}
+        </div>
+      {% empty %}
+        <p class="muted">暂无该标签下的作品资料。</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if d.children %}
+  <div class="codex-sparkle">✦</div>
+  <section class="codex-section">
+    <h4>细分标签</h4>
+    <div class="codex-pills">
+      {% for c in d.children %}<a href="{% url 'codex' %}?mode=tag&tag={{ c.id }}" class="codex-pill codex-pill-link">{{ c.name }}</a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <footer class="codex-foot">
+    <p>来源：NextMoe·未萌（六源对齐）· 标签作品按站内热度排序</p>
+    <p>本卡由 {{ site.author_name }} 的博客整理 · 评分与资料仅供参考</p>
+  </footer>
+</article>

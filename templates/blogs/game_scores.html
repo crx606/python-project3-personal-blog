@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block title %}查游戏评分 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h2>🎮 游戏资料 &amp; 评分查询</h2>
+  <p class="muted">输入游戏名，一次对比 ErogameScape（批评空间）、VNDB 与 Bangumi 的评分、评分人数与详细资料。</p>
+  <p style="margin-top:.5rem;"><a href="{% url 'codex' %}?mode=game{% if q %}&q={{ q|urlencode }}{% endif %}">📖 查看完整资料卡（含封面、简介、标签、STAFF）→</a> · <a href="{% url 'codex' %}?mode=character">👤 搜索角色档案 →</a></p>
+</div>
+
+<form method="get" action="{% url 'game_scores' %}" class="search-form game-search card" style="margin-bottom:1.5rem;">
+  <input type="text" name="q" class="form-control" value="{{ q }}"
+         placeholder="例如：小日向柚月、沙耶之歌、CLANNAD、Fate/stay night…" required>
+  <button type="submit" class="btn btn-primary">查询评分</button>
+</form>
+
+{% if q %}
+  <div class="game-score-grid game-score-grid-3">
+    <!-- VNDB -->
+    <section class="game-panel card">
+      <div class="game-panel-head">
+        <h3>VNDB <span class="muted" style="font-size:.82rem;font-weight:400;">视觉小说数据库</span></h3>
+        <a href="https://vndb.org/" target="_blank" rel="noopener" class="muted" style="font-size:.8rem;">vndb.org ↗</a>
+      </div>
+      {% if vndb.error %}
+        <p class="game-error">{{ vndb.error }}</p>
+      {% elif vndb.items %}
+        <div class="game-cards">
+          {% for item in vndb.items %}
+            <article class="game-card">
+              {% if item.cover %}
+                <a href="{{ item.url }}" target="_blank" rel="noopener" class="game-cover">
+                  <img src="{% url 'game_cover' %}?url={{ item.cover|urlencode }}" alt="{{ item.title }} 封面" loading="lazy">
+                </a>
+              {% else %}
+                <div class="game-cover game-cover-empty">🎮</div>
+              {% endif %}
+              <div class="game-card-body">
+                <div class="game-card-head">
+                  <a href="{{ item.url }}" target="_blank" rel="noopener" class="game-title">{{ item.title }}</a>
+                  {% if item.score is not None %}
+                    <span class="score-badge">{{ item.score }}<small>/10</small></span>
+                  {% else %}
+                    <span class="muted" style="font-size:.82rem;">暂无评分</span>
+                  {% endif %}
+                </div>
+                <div class="game-votes muted">{{ item.votes }} 人评分</div>
+                {% if item.original and item.original != item.title %}
+                  <div class="game-original">原名：{{ item.original }}</div>
+                {% endif %}
+                <div class="game-meta">
+                  {% if item.date %}<span>📅 {{ item.date }}</span>{% endif %}
+                  {% if item.length %}<span>⏱️ {{ item.length }}</span>{% endif %}
+                  {% if item.developers %}<span>🏢 {{ item.developers|join:' / ' }}</span>{% endif %}
+                </div>
+                {% if item.description %}
+                  <details class="game-desc">
+                    <summary>游戏简介</summary>
+                    <p>{{ item.description }}</p>
+                  </details>
+                {% endif %}
+                {% if item.tags %}
+                  <div class="game-tags">
+                    {% for tag in item.tags %}<span class="game-tag">{{ tag }}</span>{% endfor %}
+                  </div>
+                {% endif %}
+                {% if item.relations %}
+                  <details class="game-relations">
+                    <summary>关联游戏（{{ item.relations|length }}）</summary>
+                    <ul>
+                      {% for rel in item.relations %}
+                        <li><a href="{{ rel.url }}" target="_blank" rel="noopener">{{ rel.title }}</a>
+                          {% if rel.relation %}<span class="muted">· {{ rel.relation }}</span>{% endif %}</li>
+                      {% endfor %}
+                    </ul>
+                  </details>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">没有找到与「{{ q }}」匹配的 VNDB 条目。</p>
+      {% endif %}
+    </section>
+
+    <!-- Bangumi -->
+    <section class="game-panel card">
+      <div class="game-panel-head">
+        <h3>Bangumi <span class="muted" style="font-size:.82rem;font-weight:400;">番组计划 · 游戏</span></h3>
+        <a href="https://bgm.tv/" target="_blank" rel="noopener" class="muted" style="font-size:.8rem;">bgm.tv ↗</a>
+      </div>
+      {% if bangumi.error %}
+        <p class="game-error">{{ bangumi.error }}</p>
+      {% elif bangumi.items %}
+        <div class="game-cards">
+          {% for item in bangumi.items %}
+            <article class="game-card">
+              {% if item.cover %}
+                <a href="{{ item.url }}" target="_blank" rel="noopener" class="game-cover">
+                  <img src="{% url 'game_cover' %}?url={{ item.cover|urlencode }}" alt="{{ item.title }} 封面" loading="lazy">
+                </a>
+              {% else %}
+                <div class="game-cover game-cover-empty">🎮</div>
+              {% endif %}
+              <div class="game-card-body">
+                <div class="game-card-head">
+                  <a href="{{ item.url }}" target="_blank" rel="noopener" class="game-title">{{ item.title }}</a>
+                  {% if item.score is not None %}
+                    <span class="score-badge">{{ item.score }}<small>/10</small></span>
+                  {% else %}
+                    <span class="muted" style="font-size:.82rem;">暂无评分</span>
+                  {% endif %}
+                </div>
+                <div class="game-votes muted">{{ item.votes }} 人评分</div>
+                {% if item.original and item.original != item.title %}
+                  <div class="game-original">原名：{{ item.original }}</div>
+                {% endif %}
+                <div class="game-meta">
+                  {% if item.date %}<span>📅 {{ item.date }}</span>{% endif %}
+                  {% if item.length %}<span>⏱️ {{ item.length }}</span>{% endif %}
+                  {% if item.developers %}<span>🏢 {{ item.developers|join:' / ' }}</span>{% endif %}
+                </div>
+                {% if item.description %}
+                  <details class="game-desc">
+                    <summary>游戏简介</summary>
+                    <p>{{ item.description }}</p>
+                  </details>
+                {% endif %}
+                {% if item.tags %}
+                  <div class="game-tags">
+                    {% for tag in item.tags %}<span class="game-tag">{{ tag }}</span>{% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">没有找到与「{{ q }}」匹配的 Bangumi 游戏条目。</p>
+      {% endif %}
+    </section>
+
+    <!-- ErogameScape（批评空间，经 NextMoe 六源对齐） -->
+    <section class="game-panel card">
+      <div class="game-panel-head">
+        <h3>erogamescape.org <span class="muted" style="font-size:.82rem;font-weight:400;">批评空间 · EGS</span></h3>
+        <a href="https://erogamescape.dyndns.org/~ap2/ero/toukei_kaiseki/" target="_blank" rel="noopener" class="muted" style="font-size:.8rem;">批评空间 ↗</a>
+      </div>
+      {% if nextmoe.error %}
+        <p class="game-error">{{ nextmoe.error }}</p>
+      {% elif nextmoe.items %}
+        <div class="game-cards">
+          {% for item in nextmoe.items %}
+            <article class="game-card">
+              {% if item.cover %}
+                <a href="{% url 'game_cover' %}?url={{ item.cover|urlencode }}" target="_blank" rel="noopener" class="game-cover">
+                  <img src="{% url 'game_cover' %}?url={{ item.cover|urlencode }}" alt="{{ item.title }} 封面" loading="lazy">
+                </a>
+              {% else %}
+                <div class="game-cover game-cover-empty">🎮</div>
+              {% endif %}
+              <div class="game-card-body">
+                <div class="game-card-head">
+                  <a href="{% url 'codex' %}?mode=game&work={{ item.id }}" class="game-title">{{ item.title }}</a>
+                  {% if item.ratings.egs.score is not None %}
+                    <span class="score-badge">{{ item.ratings.egs.score }}<small>/100</small></span>
+                  {% else %}
+                    <span class="muted" style="font-size:.82rem;">暂无评分</span>
+                  {% endif %}
+                </div>
+                <div class="game-votes muted">EGS {{ item.ratings.egs.votes }} 票 · VNDB {{ item.ratings.vndb.score|default:'—' }} · BGM {{ item.ratings.bangumi.score|default:'—' }}</div>
+                {% if item.original and item.original != item.title %}
+                  <div class="game-original">原名：{{ item.original }}</div>
+                {% endif %}
+                <div class="game-meta">
+                  {% if item.date %}<span>📅 {{ item.date }}</span>{% endif %}
+                  {% if item.vndb_id %}<span class="muted">{{ item.vndb_id }}</span>{% endif %}
+                </div>
+                <p style="margin:8px 0 0;font-size:.8rem;">
+                  <a href="{% url 'codex' %}?mode=game&work={{ item.id }}">查看完整资料卡 →</a>
+                </p>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">没有找到与「{{ q }}」匹配的 EGS 游戏条目。</p>
+      {% endif %}
+    </section>
+  </div>
+  <p class="muted" style="margin-top:1rem;font-size:.82rem;">
+    评分、人数与资料来自 VNDB、Bangumi、ErogameScape（经 NextMoe·未萌六源对齐）公开接口并缓存 10 分钟；VNDB 为贝叶斯评分（已换算为 10 分制），Bangumi 为 10 分制，EGS 为百分制。点击标题或封面可查看完整资料卡或跳转原站详情页。
+  </p>
+{% else %}
+  <div class="card" style="padding:2rem;text-align:center;">
+    <p class="muted">试试搜索一款游戏，例如 <strong>沙耶之歌</strong>、<strong>CLANNAD</strong> 或 <strong>Fate/stay night</strong>。</p>
+    <p class="muted" style="font-size:.84rem;">也可在「书影游」清单里管理自己玩过的游戏，再到这里查评分与详细资料。</p>
+  </div>
+{% endif %}
+{% endblock %}

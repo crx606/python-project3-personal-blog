@@ -1,0 +1,51 @@
+<!-- 分类勾选列表：点选分类后，下方实时弹出「已选分类」标签 -->
+<div class="field">
+  <label>{{ form.categories.label }}</label>
+  <div class="category-checkbox-list" id="category-checkbox-list">
+    {{ form.categories }}
+  </div>
+  {{ form.categories.errors }}
+  <div class="selected-categories" id="selected-categories" hidden>
+    <span class="selected-categories-label">已选分类：</span>
+    <span class="selected-categories-chips" id="selected-categories-chips"></span>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('category-checkbox-list');
+  var panel = document.getElementById('selected-categories');
+  var chips = document.getElementById('selected-categories-chips');
+  if (!box || !panel || !chips) return;
+
+  function render() {
+    var checked = box.querySelectorAll('input[type="checkbox"]:checked');
+    chips.innerHTML = '';
+    if (!checked.length) {
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    checked.forEach(function (input) {
+      var label = input.closest('label');
+      var name = (label ? label.textContent : input.value).trim();
+      var chip = document.createElement('span');
+      chip.className = 'selected-cat-chip';
+      chip.textContent = name;
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'selected-cat-remove';
+      close.textContent = '×';
+      close.title = '取消选择「' + name + '」';
+      close.addEventListener('click', function () {
+        input.checked = false;
+        render();
+      });
+      chip.appendChild(close);
+      chips.appendChild(chip);
+    });
+  }
+
+  box.addEventListener('change', render);
+  render();
+})();
+</script>

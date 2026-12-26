@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load blog_extras %}
+{% block title %}消息提醒 · {{ site.author_name }} 的博客{% endblock %}
+
+{% block content %}
+<section class="card notif-page">
+  <p class="eyebrow"><a href="{% url 'index' %}">← 返回首页</a></p>
+  <h1>🔔 消息提醒</h1>
+  <p class="muted">有人给你的文章或评论点赞、发表评论或回复，或你关注的用户发布新文章时，这里会收到提醒。打开本页即自动标为已读。</p>
+
+  <div class="history-tabs" style="margin-top:20px;">
+    <a class="history-tab {% if tab == 'all' %}active{% endif %}" href="{% url 'notifications' %}">全部 ({{ counts.all }})</a>
+    <a class="history-tab {% if tab == 'like' %}active{% endif %}" href="{% url 'notifications' %}?tab=like">❤️ 新点赞 ({{ counts.like }})</a>
+    <a class="history-tab {% if tab == 'comment' %}active{% endif %}" href="{% url 'notifications' %}?tab=comment">💬 新评论 ({{ counts.comment }})</a>
+    <a class="history-tab {% if tab == 'reply' %}active{% endif %}" href="{% url 'notifications' %}?tab=reply">↩️ 新回复 ({{ counts.reply }})</a>
+    <a class="history-tab {% if tab == 'follow' %}active{% endif %}" href="{% url 'notifications' %}?tab=follow">📣 关注发文 ({{ counts.follow }})</a>
+  </div>
+
+  <div class="notif-list" style="margin-top:18px;">
+    {% for n in notifications %}
+      <div class="notif-item {% if n.id in new_ids %}is-new{% endif %}">
+        {% include 'blogs/_avatar.html' with identity=n.actor_key name=n.actor size='md' %}
+        <a class="notif-body" href="{{ n.target_url }}">
+          <div class="notif-text">
+            <strong>{{ n.actor }}</strong> {{ n.description }}
+            {% if n.id in new_ids %}<span class="notif-new-tag">新</span>{% endif %}
+          </div>
+          {% if n.excerpt %}<p class="notif-excerpt">“{{ n.excerpt }}”</p>{% endif %}
+          <span class="time">{{ n.created_at|date:'Y-m-d H:i' }}</span>
+        </a>
+        <a class="notif-arrow" href="{{ n.target_url }}" title="查看相关内容">→</a>
+      </div>
+    {% empty %}
+      <p class="empty">暂时没有{% if tab == 'like' %}点赞{% elif tab == 'comment' %}评论{% elif tab == 'reply' %}回复{% elif tab == 'follow' %}关注发文{% else %}消息{% endif %}提醒，有人互动或关注的用户发文后会显示在这里～</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

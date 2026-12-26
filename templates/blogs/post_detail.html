@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% load blog_extras %}
+{% block title %}{{ post.display_title }} · {{ site.author_name }} 的博客{% endblock %}
+
+{% block content %}
+<div class="detail-layout">
+  <article class="card post-detail">
+    <p class="eyebrow"><a href="{% url 'index' %}">← 返回首页</a></p>
+    <div class="post-meta">
+      {% include 'blogs/_avatar.html' with identity=post.owner name=post.owner.get_username size='sm' %}
+      <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:'Y年n月j日 H:i' }}</time>
+      <span class="dot">·</span>
+      <a class="user-name-link" href="{% url 'user_profile' username=post.owner.get_username %}">{{ post.owner.get_username }}</a>
+      {% for c in post.categories.all %}
+        <a class="cat-pill" href="{% url 'index' %}?category={{ c.slug }}">{{ c.name }}</a>
+      {% endfor %}
+      {% if post.is_encrypted %}<span>🔒 加密</span>{% endif %}
+    </div>
+    <h1>{{ post.display_title }}</h1>
+    {% if post.cover %}
+      <div class="post-detail-cover"><img src="{{ post.cover.url }}" alt="{{ post.display_title }}"></div>
+    {% endif %}
+    <div class="post-meta" style="margin:10px 0 22px;">
+      <span>👁 {{ post.views }} 次阅读</span><span class="dot">·</span>
+      <span>❤️ {{ post.likes }} 个赞</span><span class="dot">·</span>
+      <span>💬 {{ comments|length }} 条评论</span>
+      {% if can_delete_post %}
+        <span class="dot">·</span>
+        <form method="post" action="{% url 'delete_post' post.id %}" class="inline-form"
+              onsubmit="return confirm('确定删除这篇文章吗？删除后无法恢复。');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm btn-danger-text">删除文章</button>
+        </form>
+      {% endif %}
+      {% if user == post.owner %}
+        <span class="dot">·</span>
+        <a class="btn btn-ghost btn-sm" href="{% url 'edit_post' post.id %}">编辑文章</a>
+      {% endif %}
+    </div>
+
+    <!-- 正文或加密解锁 -->
+    {% if not unlocked %}
+      <div class="locked-box">
+        <div style="font-size:2.4rem;">🔒</div>
+        <h3>这篇文章已加密</h3>
+        <p>请输入博主分享的访问密码来解锁全文。</p>
+        <form method="post" class="unlock-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="unlock">
+          <input type="password" name="password" class="form-control" placeholder="访问密码" required>
+          <button type="submit" class="btn btn-primary">解锁</button>
+        </form>
+        {% if password_error %}<p class="errors">密码不正确，请重试</p>{% endif %}
+      </div>
+    {% else %}
+      <div class="post-text" id="article-body">{{ body_html|safe }}</div>
+
+      <!-- 文章附件：图片预览与文件下载 -->
+      {% if attachments %}
+        <section class="post-attachments">
+          <h3>📎 附件 <span class="count">({{ attachments|length }})</span></h3>
+          <div class="post-attachment-grid">
+            {% for att in attachments %}
+              {% if att.is_image %}
+                <a class="post-att-image" href="{{ att.file.url }}" target="_blank" rel="noopener"
+                   title="{{ att.display_name }}">
+                  <img src="{{ att.file.url }}" alt="{{ att.display_name }}" loading="lazy">
+                  <span>{{ att.display_name }} · {{ att.size_human }}</span>
+                </a>
+              {% else %}
+                <a class="post-att-file" href="{{ att.file.url }}" download="{{ att.display_name }}">
+                  <span class="att-icon">📄</span>
+                  <span class="att-meta"><strong>{{ att.display_name }}</strong><small>{{ att.size_human }} · 点击下载</small></span>
+                  <span class="att-dl">⬇</span>
+                </a>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- 点赞与编辑 -->
+      <div class="post-actions">
+        <button class="like-btn {% if liked %}liked{% endif %}" id="like-btn"
+                data-url="{% url 'like_post' post.id %}" data-liked="{% if liked %}1{% else %}0{% endif %}"
+                aria-pressed="{% if liked %}true{% else %}false{% endif %}" title="再次点击可取消点赞">
+          <span id="like-icon">{% if liked %}❤️{% else %}🤍{% endif %}</span>
+          <span id="like-label">{% if liked %}已赞{% else %}点赞{% endif %}</span>
+          <span id="like-count">{{ post.likes }}</span>
+        </button>
+        <button class="like-btn fav-btn {% if favorited %}liked{% endif %}" id="fav-btn"
+                data-url="{% url 'toggle_favorite' post.id %}"
+                data-favorited="{% if favorited %}1{% else %}0{% endif %}"
+                aria-pressed="{% if favorited %}true{% else %}false{% endif %}"
+                title="收藏后可在「收藏」列表中查看">
+          <span id="fav-icon">{% if favorited %}⭐{% else %}☆{% endif %}</span>
+          <span id="fav-label">{% if favorited %}已收藏{% else %}收藏{% endif %}</span>
+        </button>
+        {% if user == post.owner %}
+          <a class="btn btn-ghost btn-sm" href="{% url 'edit_post' post.id %}">编辑文章</a>
+        {% endif %}
+      </div>
+
+      <!-- 上一篇 / 下一篇 -->
+      {% if prev_post or next_post %}
+        <div class="prev-next">
+          {% if prev_post %}
+            <a class="pn-card" href="{% url 'post_detail' prev_post.id %}">
+              <small>← 上一篇</small>{{ prev_post.title }}
+            </a>
+          {% else %}<span></span>{% endif %}
+          {% if next_post %}
+            <a class="pn-card right" href="{% url 'post_detail' next_post.id %}">
+              <small>下一篇 →</small>{{ next_post.title }}
+            </a>
+          {% else %}<span></span>{% endif %}
+        </div>
+      {% endif %}
+
+      <!-- 评论区 -->
+      <section style="margin-top:34px;">
+        <h3 style="margin-bottom:12px;">💬 评论 <span class="count">({{ comments|length }})</span></h3>
+        {% for c in comments %}
+          <div class="comment-item {% if c.parent %}is-reply{% endif %}" id="comment-{{ c.id }}">
+            {% include 'blogs/_avatar.html' with identity=c.author_key name=c.author size='md' %}
+            <div class="comment-main">
+              <div class="comment-head">
+                {% with uname=c.author_key|avatar_username %}
+                  {% if uname %}<strong><a class="user-name-link" href="{% url 'user_profile' username=uname %}">{{ c.author }}</a></strong>
+                  {% else %}<strong>{{ c.author }}</strong>{% endif %}
+                {% endwith %}
+                <span class="time">{{ c.created_at|date:'Y-m-d H:i' }}</span>
+                {% if c.parent %}<span class="time">回复 @{{ c.parent.author }}</span>{% endif %}
+              </div>
+              <p class="comment-body">{{ c.content }}</p>
+              <div class="comment-actions">
+                <button type="button" class="comment-like-btn {% if c.id in liked_comment_ids %}liked{% endif %}"
+                        data-url="{% url 'like_comment' c.id %}"
+                        data-liked="{% if c.id in liked_comment_ids %}1{% else %}0{% endif %}"
+                        aria-pressed="{% if c.id in liked_comment_ids %}true{% else %}false{% endif %}"
+                        title="再次点击可取消点赞">
+                  <span class="c-like-icon">{% if c.id in liked_comment_ids %}❤️{% else %}🤍{% endif %}</span>
+                  <span class="c-like-count">{{ c.likes }}</span>
+                </button>
+                <a class="stat comment-reply-btn" href="#comment-form"
+                   data-parent="{{ c.id }}" data-author="{{ c.author }}">回复</a>
+                {% if c.id in deletable_comment_ids %}
+                  <form method="post" action="{% url 'delete_comment' c.id %}" class="comment-delete-form"
+                        onsubmit="return confirm('确定删除这条评论吗？');">
+                    {% csrf_token %}
+                    <button type="submit" class="stat comment-delete-btn">删除</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="muted">还没有评论，来抢个沙发吧～</p>
+        {% endfor %}
+
+        <form method="post" id="comment-form" style="margin-top:18px;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="comment">
+          <input type="hidden" name="parent_id" id="reply-parent" value="">
+          <div class="reply-hint" id="reply-hint" hidden>
+            <span>正在回复 <strong id="reply-hint-name"></strong></span>
+            <button type="button" id="reply-cancel" class="reply-cancel">取消回复</button>
+          </div>
+          <p class="comment-identity">{% include 'blogs/_avatar.html' with identity=comment_identity name=comment_author size='sm' %}以 <strong>{{ comment_author }}</strong> 的身份发表评论</p>
+          <div class="field">
+            <label for="id_content">评论内容</label>
+            {{ comment_form.content }}
+            {{ comment_form.content.errors }}
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="comment-submit">发表评论</button>
+          </div>
+        </form>
+      </section>
+    {% endif %}
+  </article>
+
+  <!-- 侧边目录 -->
+  {% if unlocked and toc %}
+    <aside class="toc-box">
+      <h4>📑 文章目录</h4>
+      <ul id="toc-list">
+        {% for level, anchor, title in toc %}
+          <li class="lvl-{{ level }}"><a href="#{{ anchor }}" data-target="{{ anchor }}">{{ title }}</a></li>
+        {% endfor %}
+      </ul>
+    </aside>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // 文章点赞 / 取消点赞（AJAX）
+  (function () {
+    var btn = document.getElementById('like-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      fetch(btn.dataset.url, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.ok) return;
+        var liked = !!d.liked;
+        btn.classList.toggle('liked', liked);
+        btn.dataset.liked = liked ? '1' : '0';
+        btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        document.getElementById('like-icon').textContent = liked ? '❤️' : '🤍';
+        document.getElementById('like-label').textContent = liked ? '已赞' : '点赞';
+        document.getElementById('like-count').textContent = d.likes;
+      });
+    });
+  })();
+
+  // 文章收藏 / 取消收藏（AJAX）
+  (function () {
+    var btn = document.getElementById('fav-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      fetch(btn.dataset.url, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest' },
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.ok) return;
+        var fav = !!d.favorited;
+        btn.classList.toggle('liked', fav);
+        btn.dataset.favorited = fav ? '1' : '0';
+        btn.setAttribute('aria-pressed', fav ? 'true' : 'false');
+        document.getElementById('fav-icon').textContent = fav ? '⭐' : '☆';
+        document.getElementById('fav-label').textContent = fav ? '已收藏' : '收藏';
+      });
+    });
+  })();
+
+  // 评论点赞 / 取消点赞（AJAX）
+  (function () {
+    var btns = document.querySelectorAll('.comment-like-btn');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        fetch(btn.dataset.url, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d.ok) return;
+          var liked = !!d.liked;
+          btn.classList.toggle('liked', liked);
+          btn.dataset.liked = liked ? '1' : '0';
+          btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+          btn.querySelector('.c-like-icon').textContent = liked ? '❤️' : '🤍';
+          btn.querySelector('.c-like-count').textContent = d.likes;
+        });
+      });
+    });
+  })();
+
+  // 回复：设置父评论并提示，可取消
+  (function () {
+    var parentInput = document.getElementById('reply-parent');
+    var hint = document.getElementById('reply-hint');
+    var hintName = document.getElementById('reply-hint-name');
+    var cancelBtn = document.getElementById('reply-cancel');
+    var submitBtn = document.getElementById('comment-submit');
+    var contentInput = document.getElementById('id_content');
+    if (!parentInput || !hint) return;
+
+    function setReply(parentId, author) {
+      parentInput.value = parentId || '';
+      if (parentId) {
+        hintName.textContent = '@' + author;
+        hint.hidden = false;
+        submitBtn.textContent = '发表回复';
+      } else {
+        hint.hidden = true;
+        submitBtn.textContent = '发表评论';
+      }
+    }
+    document.querySelectorAll('.comment-reply-btn').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        setReply(a.dataset.parent, a.dataset.author);
+        if (contentInput) contentInput.focus();
+      });
+    });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { setReply('', ''); });
+  })();
+
+  // 目录滚动高亮
+  (function () {
+    var links = document.querySelectorAll('#toc-list a');
+    if (!links.length) return;
+    window.addEventListener('scroll', function () {
+      var current = '';
+      links.forEach(function (a) {
+        var el = document.getElementById(a.dataset.target);
+        if (el && el.getBoundingClientRect().top <= 120) current = a.dataset.target;
+      });
+      links.forEach(function (a) {
+        a.classList.toggle('active', a.dataset.target === current);
+      });
+    }, { passive: true });
+  })();
+</script>
+{% endblock %}

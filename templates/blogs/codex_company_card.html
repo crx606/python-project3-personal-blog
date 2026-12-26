@@ -1,0 +1,54 @@
+<!-- 制作公司档案卡：展示公司 Logo、类型、作品数与旗下代表作品（点击可进入游戏资料卡） -->
+<article class="codex-card">
+  <div class="codex-top">
+    {% if d.logo %}
+      <a href="{% url 'game_cover' %}?url={{ d.logo|urlencode }}" target="_blank" rel="noopener" class="codex-cover codex-avatar">
+        <img src="{% url 'game_cover' %}?url={{ d.logo|urlencode }}" alt="{{ d.name }} Logo" loading="lazy">
+      </a>
+    {% else %}
+      <div class="codex-cover codex-avatar codex-cover-empty">🏢</div>
+    {% endif %}
+    <div class="codex-head">
+      <div class="codex-kicker">制作公司档案 / COMPANY PROFILE</div>
+      <h3 class="codex-title">{{ d.name }}</h3>
+      {% if d.latin and d.latin != d.name %}<p class="codex-latin">{{ d.latin }}</p>{% endif %}
+      <span class="codex-code">NextMoe {{ d.id }}</span>
+      <div class="codex-facts">
+        {% if d.company_kind %}<div>类别：{{ d.company_kind }}</div>{% endif %}
+        <div>收录作品：{{ d.work_count }} 部{% if d.follower_count %} · 关注 {{ d.follower_count }}{% endif %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="codex-sparkle">✦</div>
+
+  <section class="codex-section">
+    <h4>旗下代表作品（展示 {{ d.works|length }} 部）</h4>
+    <div class="codex-works">
+      {% for w in d.works %}
+        <div class="codex-work-item">
+          <a href="{% url 'codex' %}?mode=game&work={{ w.id }}" class="codex-work-main">
+            {% if w.cover %}
+              <img src="{% url 'game_cover' %}?url={{ w.cover|urlencode }}" alt="{{ w.title }} 封面" loading="lazy">
+            {% else %}
+              <span class="codex-work-empty">🎮</span>
+            {% endif %}
+            <span class="codex-work-text">
+              <strong>{{ w.title }}</strong>
+              <span class="muted">{{ w.original }}{% if w.date %} · {{ w.date }}{% endif %}</span>
+            </span>
+            <span class="codex-work-go">查游戏 →</span>
+          </a>
+          {% include 'blogs/codex_wish_btn.html' with wkind='game' wid=w.id wtitle=w.title woriginal=w.original wcover=w.cover %}
+        </div>
+      {% empty %}
+        <p class="muted">暂无收录作品资料。</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <footer class="codex-foot">
+    <p>来源：NextMoe·未萌 公司档案 · 作品与制作信息仅供参考</p>
+    <p>本卡由 {{ site.author_name }} 的博客整理</p>
+  </footer>
+</article>

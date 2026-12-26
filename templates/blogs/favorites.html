@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}收藏列表 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<section class="card">
+  <p class="eyebrow"><a href="{% url 'index' %}">← 返回首页</a></p>
+  <h1>⭐ 收藏列表 <span class="count">({{ items|length }})</span></h1>
+  <p class="muted">你收藏的文章都在这里，点开可继续阅读；在文章页再次点击「已收藏」即可取消。</p>
+  <nav class="history-tabs">
+    <a class="history-tab" href="{% url 'my_history' %}">🕘 我的记录</a>
+    <a class="history-tab active" href="{% url 'favorites' %}">⭐ 收藏列表</a>
+  </nav>
+  <div style="margin-top:18px;">
+    {% for f in items %}
+      <div class="history-row">
+        <div class="history-main">
+          <a class="history-title" href="{% url 'post_detail' f.post.id %}">{{ f.post.display_title }}</a>
+          <div class="history-meta">
+            <span>{{ f.post.owner.get_username }}</span>
+            {% for c in f.post.categories.all %}<span class="dot">·</span><span>{{ c.name }}</span>{% endfor %}
+            <span class="dot">·</span><span>收藏于 {{ f.created_at|date:'Y-m-d H:i' }}</span>
+          </div>
+        </div>
+        <form method="post" action="{% url 'toggle_favorite' f.post.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-ghost">取消收藏</button>
+        </form>
+      </div>
+    {% empty %}
+      <p class="muted">还没有收藏文章，在文章详情页点「☆ 收藏」即可加入。</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

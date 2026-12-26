@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}关于我 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<section class="card intro">
+  <div class="avatar">{% if site.avatar_image %}<img src="{{ site.avatar_image.url }}" alt="{{ site.author_name }}">{% else %}{{ site.author_avatar }}{% endif %}</div>
+  <div>
+    <p class="eyebrow">关于我 · About me</p>
+    <h1>{{ site.author_name }}</h1>
+    <p class="bio">{{ site.author_bio|linebreaksbr }}</p>
+    <div class="intro-meta">
+      {% if site.location %}<span>📍 {{ site.location }}</span>{% endif %}
+      {% if site.email %}<a href="mailto:{{ site.email }}">✉️ {{ site.email }}</a>{% endif %}
+      {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener">🐙 GitHub</a>{% endif %}
+    </div>
+    {% if user.is_staff %}
+      <div class="post-actions"><a class="btn btn-ghost btn-sm" href="{% url 'about_edit' %}">✏️ 修改自我介绍</a></div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="info-grid">
+  <div class="info-item"><small>累计访问</small><strong>{{ site.visit_count }} 次</strong></div>
+  <div class="info-item"><small>联系邮箱</small><strong>{% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% else %}未填写{% endif %}</strong></div>
+  <div class="info-item"><small>所在城市</small><strong>{{ site.location|default:'未填写' }}</strong></div>
+</div>
+{% endblock %}

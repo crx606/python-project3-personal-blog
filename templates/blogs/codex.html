@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block title %}资料卡 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h2>📖 游戏 · 动漫 · 角色 &amp; 豆瓣资料卡</h2>
+  <p class="muted">一次对齐 ErogameScape（批评空间）、VNDB、Bangumi 评分与票数；游戏、动漫、角色、标签、脚本、画师、声优、属性、制作公司均可点击互查，并接入豆瓣搜索书籍与影视。搜到的作品可一键加入「书影游」对应板块。</p>
+</div>
+
+<!-- 模式切换 -->
+<div class="codex-tabs inline-mode-tabs" role="tablist">
+  <a href="{% url 'codex' %}?mode=game{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'game' %}active{% endif %}">🎮 游戏资料卡</a>
+  <a href="{% url 'codex' %}?mode=character{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'character' %}active{% endif %}">👤 角色档案</a>
+  <a href="{% url 'codex' %}?mode=trait{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'trait' %}active{% endif %}">🧬 属性找角色</a>
+  <a href="{% url 'codex' %}?mode=person{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'person' %}active{% endif %}">✍️ 制作人员</a>
+  <a href="{% url 'codex' %}?mode=tag{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'tag' %}active{% endif %}">🏷️ 标签搜游戏</a>
+  <a href="{% url 'codex' %}?mode=book{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'book' %}active{% endif %}">📚 豆瓣书籍</a>
+  <a href="{% url 'codex' %}?mode=movie{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'movie' %}active{% endif %}">🎬 豆瓣影视</a>
+  <a href="{% url 'codex' %}?mode=anime{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'anime' %}active{% endif %}">📺 Bangumi 动漫</a>
+  <a href="{% url 'codex' %}?mode=anime_char{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'anime_char' %}active{% endif %}">🧑 动漫角色</a>
+  <a href="{% url 'codex' %}?mode=anime_person{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'anime_person' %}active{% endif %}">🎙 声优 / 监督</a>
+  <a href="{% url 'codex' %}?mode=company{% if q %}&q={{ q|urlencode }}{% endif %}"
+     class="codex-tab {% if mode == 'company' %}active{% endif %}">🏢 制作公司</a>
+</div>
+
+<!-- 搜索框 -->
+<form method="get" action="{% url 'codex' %}" class="search-form game-search card codex-search">
+  <input type="hidden" name="mode" value="{{ mode }}">
+  <input type="text" name="q" class="form-control" value="{{ q }}"
+         placeholder="{% if mode == 'game' %}例如：小日向柚月、沙耶之歌、CLANNAD…{% elif mode == 'character' %}例如：上月柑南、朽木冬子、久岛鸥…{% elif mode == 'trait' %}输入角色属性，例如：傲娇、病娇、眼镜、黑色…{% elif mode == 'tag' %}输入标签找游戏，例如：温泉、青梅竹马、纯爱…{% elif mode == 'book' %}在豆瓣搜书，例如：三体、百年孤独…{% elif mode == 'movie' %}在豆瓣搜影视，例如：千与千寻、肖申克的救赎…{% elif mode == 'anime' %}在 Bangumi 搜动漫，例如：葬送的芙莉莲、进击的巨人、CLANNAD…{% elif mode == 'anime_char' %}搜动漫角色，例如：芙莉莲、薇尔莉特、鲁路修…{% elif mode == 'anime_person' %}搜声优 / 监督，例如：种崎敦美、斋藤圭一郎…{% elif mode == 'company' %}搜制作公司，例如：Key、MADHOUSE、Innocent Grey…{% else %}输入脚本 / 画师 / 声优姓名，例如：逢花 ひとは…{% endif %}"
+         {% if mode == 'tag' and not q %}required{% endif %}>
+  <button type="submit" class="btn btn-primary">{% if mode == 'game' %}查游戏{% elif mode == 'character' %}查角色{% elif mode == 'trait' %}搜属性{% elif mode == 'tag' %}搜标签{% elif mode == 'book' %}搜书籍{% elif mode == 'movie' %}搜影视{% elif mode == 'anime' %}搜动漫{% elif mode == 'anime_char' %}搜角色{% elif mode == 'anime_person' %}搜人物{% elif mode == 'company' %}搜公司{% else %}查制作人员{% endif %}</button>
+</form>
+
+<!-- 候选结果切换 / 热门推荐 -->
+{% if candidates.items %}
+  <div class="codex-candidates">
+    <span class="muted">{% if not q %}热门{% endif %}{% if mode == 'tag' %}标签{% elif mode == 'trait' %}属性{% else %}匹配结果{% endif %}：</span>
+    {% for c in candidates.items %}
+      {% if mode == 'game' %}
+        <a href="{% url 'codex' %}?mode=game&work={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.id == c.id %}active{% endif %}">{{ c.title }}</a>
+      {% elif mode == 'character' %}
+        <a href="{% url 'codex' %}?mode=character&char={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.id == c.id %}active{% endif %}">{{ c.name }}</a>
+      {% elif mode == 'tag' %}
+        <a href="{% url 'codex' %}?mode=tag&tag={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.id == c.id %}active{% endif %}">{{ c.name }}{% if c.work_count %} <span class="muted">· {{ c.work_count }}</span>{% endif %}</a>
+      {% elif mode == 'trait' %}
+        <a href="{% url 'codex' %}?mode=trait&trait={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.trait.id == c.id %}active{% endif %}">{{ c.name }}{% if c.group %} <span class="muted">· {{ c.group }}</span>{% endif %}</a>
+      {% elif mode == 'book' or mode == 'movie' %}
+        <a href="{% url 'codex' %}?mode={{ mode }}&subject={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.id == c.id %}active{% endif %}">{{ c.title }}{% if c.year %} <span class="muted">· {{ c.year }}</span>{% endif %}</a>
+      {% elif mode == 'anime' %}
+        <a href="{% url 'codex' %}?mode=anime&subject={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.id == c.id %}active{% endif %}">{{ c.title }}{% if c.date %} <span class="muted">· {{ c.date }}</span>{% endif %}</a>
+      {% elif mode == 'anime_char' %}
+        <a href="{% url 'codex' %}?mode=anime_char&char={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.id == c.id %}active{% endif %}">{{ c.name }}</a>
+      {% elif mode == 'anime_person' %}
+        <a href="{% url 'codex' %}?mode=anime_person&person={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.id == c.id %}active{% endif %}">{{ c.name }}</a>
+      {% elif mode == 'company' %}
+        <a href="{% url 'codex' %}?mode=company&company={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.id == c.id %}active{% endif %}">{{ c.name }}{% if c.work_count %} <span class="muted">· {{ c.work_count }}</span>{% endif %}</a>
+      {% else %}
+        <a href="{% url 'codex' %}?mode=person&person={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="codex-chip {% if detail.id == c.id %}active{% endif %}">{{ c.name }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if candidates.error and not detail %}
+  <p class="game-error">{{ candidates.error }}</p>
+{% endif %}
+
+<!-- 资料卡主体 -->
+{% if detail and detail.ok %}
+  {% if mode == 'game' %}
+    {% include 'blogs/codex_work_card.html' with d=detail %}
+  {% elif mode == 'character' %}
+    {% include 'blogs/codex_character_card.html' with d=detail %}
+  {% elif mode == 'trait' %}
+    {% include 'blogs/codex_trait_card.html' with d=detail %}
+  {% elif mode == 'tag' %}
+    {% include 'blogs/codex_tag_card.html' with d=detail %}
+  {% elif mode == 'book' or mode == 'movie' %}
+    {% include 'blogs/codex_douban_card.html' with d=detail %}
+  {% elif mode == 'anime' %}
+    {% include 'blogs/codex_anime_card.html' with d=detail %}
+  {% elif mode == 'anime_char' %}
+    {% include 'blogs/codex_anime_character_card.html' with d=detail %}
+  {% elif mode == 'anime_person' %}
+    {% include 'blogs/codex_anime_person_card.html' with d=detail %}
+  {% elif mode == 'company' %}
+    {% include 'blogs/codex_company_card.html' with d=detail %}
+  {% else %}
+    {% include 'blogs/codex_person_card.html' with d=detail %}
+  {% endif %}
+{% elif detail and not detail.ok %}
+  <p class="game-error">{{ detail.error }}</p>
+{% elif q %}
+  <div class="card" style="padding:2rem;text-align:center;">
+    <p class="muted">没有找到与「{{ q }}」匹配的{% if mode == 'game' %}游戏{% elif mode == 'character' %}角色{% elif mode == 'trait' %}属性{% elif mode == 'tag' %}标签{% elif mode == 'book' %}书籍{% elif mode == 'movie' %}影视{% elif mode == 'anime' %}动漫{% elif mode == 'anime_char' %}动漫角色{% elif mode == 'anime_person' %}声优 / 监督{% elif mode == 'company' %}制作公司{% else %}制作人员{% endif %}资料。</p>
+  </div>
+{% else %}
+  <div class="card" style="padding:1.4rem;text-align:center;">
+    <p class="muted">{% if mode == 'game' %}试试搜索 <strong>小日向柚月</strong>、<strong>沙耶之歌</strong> 或 <strong>CLANNAD</strong>。{% elif mode == 'character' %}试试搜索 <strong>上月柑南</strong>、<strong>朽木冬子</strong> 或 <strong>久岛鸥</strong>。{% elif mode == 'trait' %}点击上方热门属性，或输入 <strong>傲娇</strong>、<strong>病娇</strong>、<strong>眼镜</strong> 找同属性的角色。{% elif mode == 'tag' %}点击上方热门标签，或输入 <strong>温泉</strong>、<strong>青梅竹马</strong> 按标签找游戏。{% elif mode == 'book' %}在豆瓣搜书，例如 <strong>三体</strong>、<strong>百年孤独</strong>。{% elif mode == 'movie' %}在豆瓣搜影视，例如 <strong>千与千寻</strong>、<strong>肖申克的救赎</strong>。{% elif mode == 'anime' %}在 Bangumi 搜动漫，例如 <strong>葬送的芙莉莲</strong>、<strong>进击的巨人</strong> 或 <strong>CLANNAD</strong>。{% elif mode == 'anime_char' %}试试搜索 <strong>芙莉莲</strong>、<strong>薇尔莉特</strong> 或 <strong>鲁路修</strong>。{% elif mode == 'anime_person' %}试试搜索 <strong>种崎敦美</strong>、<strong>斋藤圭一郎</strong>。{% elif mode == 'company' %}试试搜索 <strong>Key</strong>、<strong>MADHOUSE</strong> 或 <strong>Innocent Grey</strong>。{% else %}试试搜索 <strong>逢花 ひとは</strong>、<strong>白恵 りえ</strong> 或 <strong>葉月ひかり</strong>。{% endif %}</p>
+  </div>
+{% endif %}
+
+<p class="muted" style="margin-top:1rem;font-size:.82rem;">
+  <a href="{% url 'game_scores' %}">前往分源评分对比（VNDB / Bangumi / EGS）→</a> ·
+  <a href="{% url 'collections' %}">我的书影游 →</a> ·
+  <a href="{% url 'api_codex' %}?mode={{ mode }}&q={{ q|urlencode }}">资料卡 JSON API</a>
+</p>
+{% endblock %}
+
+{% block scripts %}
+{% csrf_token %}
+<script>
+  // ---------- 加入书影游五状态板块 ----------
+  (function () {
+    var tokenEl = document.querySelector('input[name=csrfmiddlewaretoken]');
+    var token = tokenEl ? tokenEl.value : '';
+    var addUrl = '{% url 'collection_add' %}';
+    var removeUrl = '{% url 'collection_remove' %}';
+    var isLogin = {{ user.is_authenticated|yesno:'true,false' }};
+    var existing = {{ collection_ids_json }};
+    var statusText = { wish: '想看/想玩', doing: '在看/在玩', done: '看过/玩过', on_hold: '搁置', dropped: '抛弃' };
+
+    function post(url, data) {
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': token, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(data)
+      }).then(function (r) { return r.json(); });
+    }
+
+    document.querySelectorAll('.wish-actions').forEach(function (wrap) {
+      var d = wrap.dataset;
+      var sel = wrap.querySelector('.wish-status-select');
+      var btn = wrap.querySelector('.codex-wish-btn');
+      var key = (d.kind || 'game') + ':' + (d.wid || '');
+      var cur = existing[key] || '';
+      var itemId = '';
+      function refresh() {
+        sel.value = cur || sel.value;
+        btn.classList.toggle('added', !!cur);
+        btn.textContent = cur ? ('✓ ' + (statusText[cur] || '已加入')) : '＋ 加入';
+      }
+      refresh();
+
+      btn.addEventListener('click', function () {
+        if (!isLogin) {
+          alert('请先登录站主账号，再把条目加入书影游清单。');
+          return;
+        }
+        if (cur && itemId) {
+          post(removeUrl, { id: itemId }).then(function (data) {
+            if (!data.ok) throw new Error(data.error || '移出失败');
+            cur = ''; itemId = ''; delete existing[key]; refresh();
+          }).catch(function (e) { alert('操作失败：' + e.message); });
+          return;
+        }
+        var body = {
+          kind: d.kind || 'game', status: sel.value,
+          external_id: d.wid || '', title: d.title || (d.wid || ''),
+          original: d.original || '', cover: d.cover || '',
+          creator: d.creator || '', rating: d.rating || '',
+          source: d.source || 'nextmoe',
+          score_egs: d.egs || '', score_vndb: d.vndb || '', score_bgm: d.bgm || ''
+        };
+        btn.disabled = true;
+        post(addUrl, body).then(function (data) {
+          if (!data.ok) throw new Error(data.error || '加入失败');
+          cur = data.status; itemId = data.id; existing[key] = cur; refresh();
+        }).catch(function (e) { alert('操作失败：' + e.message); })
+          .finally(function () { btn.disabled = false; });
+      });
+
+      sel.addEventListener('change', function () {
+        if (!cur || !itemId || !isLogin) { refresh(); return; }
+        post('{% url 'collection_status' %}', { id: itemId, status: sel.value })
+          .then(function (data) {
+            if (data.ok) { cur = data.status; existing[key] = cur; }
+            refresh();
+          });
+      });
+    });
+  })();
+</script>
+{% endblock %}

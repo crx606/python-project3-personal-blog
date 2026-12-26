@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}注册 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <p class="eyebrow">创建新账号</p>
+  <h1>注册</h1>
+  <p class="muted">昵称（用户名）全站唯一；修改昵称后，旧昵称会释放，可供其他用户注册使用。</p>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">注册并登录</button>
+      <a class="btn btn-ghost" href="{% url 'login' %}">已有账号？去登录</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}我的记录 · {{ site.author_name }} 的博客{% endblock %}
+{% block content %}
+<section class="card" style="margin-bottom:18px;">
+  <p class="eyebrow"><a href="{% url 'index' %}">← 返回首页</a></p>
+  <h1>🕘 我的记录</h1>
+  <p class="muted">记录你在本站的浏览、点赞与评论。登录后可跨设备查看自己的记录；未登录时按当前浏览器会话记录。</p>
+  <nav class="history-tabs">
+    <a class="history-tab {% if tab == 'browse' %}active{% endif %}" href="?tab=browse">👁 历史浏览 ({{ browses|length }})</a>
+    <a class="history-tab {% if tab == 'like' %}active{% endif %}" href="?tab=like">❤️ 历史点赞 ({{ likes|length }})</a>
+    <a class="history-tab {% if tab == 'comment' %}active{% endif %}" href="?tab=comment">💬 历史评论 ({{ comments|length }})</a>
+    <a class="history-tab" href="{% url 'favorites' %}">⭐ 收藏列表</a>
+  </nav>
+</section>
+
+{% if tab == 'browse' %}
+  <section class="card">
+    <h2 style="margin-bottom:14px;">👁 历史浏览</h2>
+    {% for h in browses %}
+      <div class="history-row">
+        <div class="history-main">
+          <a class="history-title" href="{% url 'post_detail' h.post.id %}">{{ h.post.display_title }}</a>
+          <div class="history-meta">
+            <span>{{ h.post.owner.get_username }}</span>
+            {% for c in h.post.categories.all %}<span class="dot">·</span><span>{{ c.name }}</span>{% endfor %}
+            <span class="dot">·</span><span>浏览于 {{ h.viewed_at|date:'Y-m-d H:i' }}</span>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="muted">还没有浏览记录，去首页读篇文章吧～</p>
+    {% endfor %}
+  </section>
+{% elif tab == 'like' %}
+  <section class="card">
+    <h2 style="margin-bottom:14px;">❤️ 历史点赞</h2>
+    {% for h in likes %}
+      <div class="history-row">
+        <div class="history-main">
+          <a class="history-title" href="{% url 'post_detail' h.post.id %}">{{ h.post.display_title }}</a>
+          <div class="history-meta">
+            <span>{{ h.post.owner.get_username }}</span>
+            <span class="dot">·</span><span>点赞于 {{ h.created_at|date:'Y-m-d H:i' }}</span>
+            {% if h.post.id not in liked_now %}<span class="history-tag">已取消</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="muted">还没有点赞过文章。</p>
+    {% endfor %}
+  </section>
+{% else %}
+  <section class="card">
+    <h2 style="margin-bottom:14px;">💬 历史评论</h2>
+    {% for c in comments %}
+      <div class="history-row">
+        <div class="history-main">
+          <div class="history-meta">
+            <span>评论于《<a href="{% url 'post_detail' c.post.id %}">{{ c.post.display_title }}</a>》</span>
+            <span class="dot">·</span><span>{{ c.created_at|date:'Y-m-d H:i' }}</span>
+          </div>
+          <p class="history-comment">{{ c.content }}</p>
+        </div>
+        <form method="post" action="{% url 'delete_comment' c.id %}"
+              onsubmit="return confirm('确定删除这条评论吗？');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-ghost">删除</button>
+        </form>
+      </div>
+    {% empty %}
+      <p class="muted">还没有发表过评论。</p>
+    {% endfor %}
+  </section>
+{% endif %}
+{% endblock %}

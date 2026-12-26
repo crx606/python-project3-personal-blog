@@ -1,0 +1,113 @@
+<!-- Bangumi 动漫作品卡：对齐游戏资料卡排版，评分/票数/制作信息/角色/关联作品均可点击查看 -->
+<article class="codex-card">
+  <div class="codex-top">
+    {% if d.cover %}
+      <a href="{% url 'game_cover' %}?url={{ d.cover|urlencode }}" target="_blank" rel="noopener" class="codex-cover">
+        <img src="{% url 'game_cover' %}?url={{ d.cover|urlencode }}" alt="{{ d.title }} 封面" loading="lazy">
+      </a>
+    {% else %}
+      <div class="codex-cover codex-cover-empty">📺</div>
+    {% endif %}
+    <div class="codex-head">
+      <div class="codex-title-row">
+        <h3 class="codex-title">{{ d.title }}</h3>
+        {% include 'blogs/codex_wish_btn.html' with wkind='movie' wid=d.id wtitle=d.title woriginal=d.original wcover=d.cover wcreator=d.platform wrating=d.score wsource='bangumi' %}
+      </div>
+      {% if d.original and d.original != d.title %}<p class="codex-subtitle">{{ d.original }}</p>{% endif %}
+      <span class="codex-code">Bangumi {{ d.id }}</span>
+
+      <div class="codex-scores">Bangumi 评分 {{ d.score|default_if_none:'—' }} / 10</div>
+      <div class="codex-votes">{{ d.votes }} 人评分</div>
+
+      <div class="codex-facts">
+        {% if d.date %}<div>放送：{{ d.date }}{% if d.platform %} · {{ d.platform }}{% endif %}</div>{% endif %}
+        {% for f in d.facts %}
+          {% if f.label == '动画制作' or f.label == '导演' or f.label == '原作' or f.label == '音乐' %}
+            <div>{{ f.label }}：{{ f.value }}</div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="codex-sparkle">✦</div>
+
+  <!-- 基本资料 -->
+  <section class="codex-section">
+    <h4>基本资料</h4>
+    {% for f in d.facts %}
+      <div class="codex-row"><span class="codex-label">{{ f.label }}</span><span>{{ f.value }}</span></div>
+    {% endfor %}
+    <div class="codex-row"><span class="codex-label">原站</span>
+      <span class="codex-links"><a href="{{ d.url }}" target="_blank" rel="noopener">Bangumi ↗</a></span>
+    </div>
+  </section>
+
+  {% if d.summary %}
+  <div class="codex-sparkle">✦</div>
+  <section class="codex-section">
+    <h4>故事简介</h4>
+    <p class="codex-intro">{{ d.summary }}</p>
+  </section>
+  {% endif %}
+
+  {% if d.tags %}
+  <div class="codex-sparkle">✦</div>
+  <section class="codex-section">
+    <h4>标签</h4>
+    <div class="codex-pills">
+      {% for t in d.tags %}<a href="{% url 'codex' %}?mode=anime&q={{ t|urlencode }}" class="codex-pill codex-pill-link">{{ t }}</a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if d.characters %}
+  <div class="codex-sparkle">✦</div>
+  <section class="codex-section">
+    <h4>登场角色（点击查角色档案）</h4>
+    <div class="codex-inline">
+      {% for c in d.characters %}
+        <a href="{% url 'codex' %}?mode=anime_char&char={{ c.id }}" class="codex-link">{{ c.name }}</a>{% if c.role %}<span class="muted">（{{ c.role }}）</span>{% endif %}{% if not forloop.last %}、{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if d.people %}
+  <div class="codex-sparkle">✦</div>
+  <section class="codex-section">
+    <h4>制作人员 / 声优（点击查人物档案）</h4>
+    <div class="codex-inline">
+      {% for p in d.people %}
+        <a href="{% url 'codex' %}?mode=anime_person&person={{ p.id }}" class="codex-link">{{ p.name }}</a>{% if p.role %}<span class="muted">（{{ p.role }}）</span>{% endif %}{% if not forloop.last %}、{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if d.relations %}
+  <div class="codex-sparkle">✦</div>
+  <section class="codex-section">
+    <h4>关联作品</h4>
+    <div class="codex-works">
+      {% for r in d.relations %}
+        <div class="codex-work-item">
+          <a href="{% url 'codex' %}?mode=anime&subject={{ r.id }}" class="codex-work-main">
+            <span class="codex-work-empty">📺</span>
+            <span class="codex-work-text">
+              <strong>{{ r.title }}</strong>
+              <span class="muted">{{ r.relation }}</span>
+            </span>
+            <span class="codex-work-go">查动漫 →</span>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <footer class="codex-foot">
+    <p>资料源：Bangumi 公开 API · 评分、简介与制作信息仅供参考</p>
+    <p>本卡由 {{ site.author_name }} 的博客整理 · <a href="{{ d.url }}" target="_blank" rel="noopener">前往 Bangumi 原页 ↗</a></p>
+  </footer>
+</article>

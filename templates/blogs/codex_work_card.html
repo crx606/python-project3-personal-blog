@@ -1,0 +1,128 @@
+<!-- 游戏资料卡：对齐参考图「评分与基本资料 / 故事简介 / 标签与制作信息」排版 -->
+<article class="codex-card">
+  <!-- 顶部：封面 + 标题与三源评分 -->
+  <div class="codex-top">
+    {% if d.cover %}
+      <a href="{% url 'game_cover' %}?url={{ d.cover|urlencode }}" target="_blank" rel="noopener" class="codex-cover">
+        <img src="{% url 'game_cover' %}?url={{ d.cover|urlencode }}" alt="{{ d.title }} 封面" loading="lazy">
+      </a>
+    {% else %}
+      <div class="codex-cover codex-cover-empty">🎮</div>
+    {% endif %}
+    <div class="codex-head">
+      <div class="codex-title-row">
+        <h3 class="codex-title">{{ d.title }}</h3>
+        {% include 'blogs/codex_wish_btn.html' with wkind='game' wid=d.id wtitle=d.title woriginal=d.original wcover=d.cover wcreator=d.developers|join:' / ' wrating=d.ratings.vndb.score wegs=d.ratings.egs.score wvndb=d.ratings.vndb.score wbgm=d.ratings.bangumi.score %}
+      </div>
+      {% if d.subtitle and d.subtitle != d.title %}
+        <p class="codex-subtitle">{{ d.subtitle }}</p>
+      {% elif d.original and d.original != d.title %}
+        <p class="codex-subtitle">{{ d.original }}</p>
+      {% endif %}
+      {% if d.code %}<span class="codex-code">{{ d.code }}</span>{% endif %}
+
+      <!-- 三源评分与票数 -->
+      <div class="codex-scores">{% if d.ratings.egs.score is not None %}EGS {{ d.ratings.egs.score }}{% else %}EGS —{% endif %} · {% if d.ratings.vndb.score is not None %}VNDB {{ d.ratings.vndb.score }}{% else %}VNDB —{% endif %} · {% if d.ratings.bangumi.score is not None %}BGM {{ d.ratings.bangumi.score }}{% else %}BGM —{% endif %}</div>
+      <div class="codex-votes">EGS {{ d.ratings.egs.votes }} 票 · VNDB {{ d.ratings.vndb.votes }} 票 · BGM {{ d.ratings.bangumi.votes }} 票</div>
+
+      <div class="codex-facts">
+        {% if d.date %}<div>发售：{{ d.date }}</div>{% endif %}
+        {% if d.developer_items or d.developers %}<div>开发：{% if d.developer_items %}{% for c in d.developer_items %}{% if c.id %}<a href="{% url 'codex' %}?mode=company&company={{ c.id }}" class="codex-link">{{ c.name }}</a>{% else %}{{ c.name }}{% endif %}{% if not forloop.last %} / {% endif %}{% endfor %}{% else %}{{ d.developers|join:' / ' }}{% endif %}</div>{% endif %}
+        {% if d.publisher_items or d.publishers %}<div>发行商：{% if d.publisher_items %}{% for c in d.publisher_items %}{% if c.id %}<a href="{% url 'codex' %}?mode=company&company={{ c.id }}" class="codex-link">{{ c.name }}</a>{% else %}{{ c.name }}{% endif %}{% if not forloop.last %} / {% endif %}{% endfor %}{% else %}{{ d.publishers|join:' / ' }}{% endif %}{% if d.publishers == d.developers %}（自社发行）{% endif %}</div>{% endif %}
+        {% if d.platforms %}<div>平台：{{ d.platforms|join:' / ' }}</div>{% endif %}
+        <div>{{ d.status|default:'资料待定' }}{% if d.engines %} · 引擎 {{ d.engines|join:' / ' }}{% endif %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="codex-sparkle">✦</div>
+
+  <!-- 评分与基本资料 -->
+  <section class="codex-section">
+    <h4>评分与基本资料</h4>
+    <div class="codex-row"><span class="codex-label">分级</span><span>{{ d.age_rating|default:'—' }}</span></div>
+    <div class="codex-row"><span class="codex-label">原站</span>
+      <span class="codex-links">
+        {% if d.links.egs %}<a href="{{ d.links.egs }}" target="_blank" rel="noopener">批评空间 ↗</a>{% endif %}
+        {% if d.links.vndb %}<a href="{{ d.links.vndb }}" target="_blank" rel="noopener">VNDB ↗</a>{% endif %}
+        {% if d.links.bangumi %}<a href="{{ d.links.bangumi }}" target="_blank" rel="noopener">Bangumi ↗</a>{% endif %}
+      </span>
+    </div>
+  </section>
+
+  <div class="codex-sparkle">✦</div>
+
+  <!-- 故事简介 -->
+  {% if d.intro %}
+  <section class="codex-section">
+    <h4>故事简介</h4>
+    <div class="codex-row"><span class="codex-label">简介</span>
+      <p class="codex-intro">{{ d.intro }}</p>
+    </div>
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  <!-- 标签与制作信息 -->
+  <section class="codex-section">
+    <h4>标签与制作信息</h4>
+    {% if d.tag_items or d.tags %}
+      <div class="codex-row"><span class="codex-label">标签</span>
+        <div class="codex-pills">
+          {% if d.tag_items %}
+            {% for tag in d.tag_items %}<a href="{% url 'codex' %}?mode=tag&tag={{ tag.id }}" class="codex-pill codex-pill-link">{{ tag.name }}</a>{% endfor %}
+          {% else %}
+            {% for tag in d.tags %}<span class="codex-pill">{{ tag }}</span>{% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+    {% if d.characters %}
+      <div class="codex-row"><span class="codex-label">角色</span>
+        <div class="codex-inline">
+          {% for c in d.characters %}<a href="{% url 'codex' %}?mode=character&char={{ c.id }}" class="codex-link">{{ c.name }}</a>{% if not forloop.last %}、{% endif %}{% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% for group in d.staff %}
+      <div class="codex-row"><span class="codex-label">{{ group.role }}</span>
+        <span class="codex-inline">
+          {% if group.people %}
+            {% for p in group.people %}<a href="{% url 'codex' %}?mode=person&person={{ p.id }}" class="codex-link">{{ p.name }}</a>{% if not forloop.last %}、{% endif %}{% endfor %}
+          {% else %}
+            {{ group.names|join:'、' }}
+          {% endif %}
+        </span>
+      </div>
+    {% endfor %}
+    {% if d.voice_items or d.voices %}
+      <div class="codex-row"><span class="codex-label">声优</span>
+        <span class="codex-inline">
+          {% if d.voice_items %}
+            {% for v in d.voice_items %}<a href="{% url 'codex' %}?mode=person&person={{ v.id }}" class="codex-link">{{ v.name }}</a>{% if not forloop.last %}、{% endif %}{% endfor %}
+          {% else %}
+            {{ d.voices|join:'、' }}
+          {% endif %}
+          <span class="muted">（共 {{ d.voices|length }} 人）</span>
+        </span>
+      </div>
+    {% endif %}
+    {% if d.olang %}<div class="codex-row"><span class="codex-label">语言</span><span>原文 {{ d.olang }}</span></div>{% endif %}
+    {% if d.version_span %}<div class="codex-row"><span class="codex-label">版本</span><span>{{ d.version_span }}</span></div>{% endif %}
+    {% if d.length %}<div class="codex-row"><span class="codex-label">时长</span><span>{{ d.length }}</span></div>{% endif %}
+    {% if d.relations %}
+      <div class="codex-row"><span class="codex-label">关联作品</span>
+        <div class="codex-inline">
+          {% for rel in d.relations %}
+            <span class="codex-rel-item"><a href="{% url 'codex' %}?mode=game&work={{ rel.id }}" class="codex-link">{{ rel.title }}</a>{% if rel.phrase %}<span class="muted">（{{ rel.phrase }}）</span>{% endif %}{% include 'blogs/codex_wish_btn.html' with wkind='game' wid=rel.id wtitle=rel.title %}{% if not forloop.last %}、{% endif %}</span>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <footer class="codex-foot">
+    <p>资料源 NextMoe（六源对齐）· 中文简介为机翻，可能含剧透</p>
+    <p>本卡由 {{ site.author_name }} 的博客整理 · 评分与资料仅供参考</p>
+  </footer>
+</article>

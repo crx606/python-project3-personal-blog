@@ -1,0 +1,67 @@
+<!-- Bangumi 声优 / 监督人物档案卡：展示简介、基本资料与参与作品 -->
+<article class="codex-card">
+  <div class="codex-top">
+    {% if d.image %}
+      <a href="{% url 'game_cover' %}?url={{ d.image|urlencode }}" target="_blank" rel="noopener" class="codex-cover codex-avatar">
+        <img src="{% url 'game_cover' %}?url={{ d.image|urlencode }}" alt="{{ d.name }} 头像" loading="lazy">
+      </a>
+    {% else %}
+      <div class="codex-cover codex-avatar codex-cover-empty">🎙</div>
+    {% endif %}
+    <div class="codex-head">
+      <div class="codex-kicker">声优 / 制作人员档案 / BANGUMI PERSON</div>
+      <h3 class="codex-title">{{ d.name }}</h3>
+      {% if d.original and d.original != d.name %}<p class="codex-latin">{{ d.original }}</p>{% endif %}
+      <span class="codex-code">Bangumi {{ d.id }}</span>
+    </div>
+  </div>
+
+  <div class="codex-sparkle">✦</div>
+
+  {% if d.summary %}
+  <section class="codex-section">
+    <h4>人物简介</h4>
+    <p class="codex-intro">{{ d.summary }}</p>
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  {% if d.facts %}
+  <section class="codex-section">
+    <h4>基本资料</h4>
+    {% for f in d.facts %}
+      <div class="codex-row"><span class="codex-label">{{ f.label }}</span><span>{{ f.value }}</span></div>
+    {% endfor %}
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  <section class="codex-section">
+    <h4>参与作品（共 {{ d.works|length }} 部）</h4>
+    <div class="codex-works">
+      {% for w in d.works %}
+        <div class="codex-work-item">
+          <a href="{% url 'codex' %}?mode=anime&subject={{ w.id }}" class="codex-work-main">
+            {% if w.cover %}
+              <img src="{% url 'game_cover' %}?url={{ w.cover|urlencode }}" alt="{{ w.title }} 封面" loading="lazy">
+            {% else %}
+              <span class="codex-work-empty">📺</span>
+            {% endif %}
+            <span class="codex-work-text">
+              <strong>{{ w.title }}</strong>
+              <span class="muted">{{ w.original }}{% if w.date %} · {{ w.date }}{% endif %}</span>
+            </span>
+            <span class="codex-work-go">查动漫 →</span>
+          </a>
+        </div>
+      {% empty %}
+        <p class="muted">暂无参与作品资料。</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <footer class="codex-foot">
+    <p>来源：Bangumi 公开 API · 人物与参与作品仅供参考</p>
+    <p>本卡由 {{ site.author_name }} 的博客整理 · <a href="{{ d.url }}" target="_blank" rel="noopener">前往 Bangumi 原页 ↗</a></p>
+  </footer>
+</article>

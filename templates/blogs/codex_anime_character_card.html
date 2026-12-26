@@ -1,0 +1,92 @@
+<!-- Bangumi 动漫角色档案卡：对齐角色档案卡排版，所属作品与声优均可点击查看 -->
+<article class="codex-card">
+  <div class="codex-top">
+    {% if d.image %}
+      <a href="{% url 'game_cover' %}?url={{ d.image|urlencode }}" target="_blank" rel="noopener" class="codex-cover codex-avatar">
+        <img src="{% url 'game_cover' %}?url={{ d.image|urlencode }}" alt="{{ d.name }} 头像" loading="lazy">
+      </a>
+    {% else %}
+      <div class="codex-cover codex-avatar codex-cover-empty">👤</div>
+    {% endif %}
+    <div class="codex-head">
+      <div class="codex-kicker">动漫人物档案 / BANGUMI CHARACTER</div>
+      <h3 class="codex-title">{{ d.name }}</h3>
+      {% if d.original and d.original != d.name %}<p class="codex-latin">{{ d.original }}</p>{% endif %}
+      <span class="codex-code">Bangumi {{ d.id }}</span>
+      {% if d.facts %}
+        <div class="codex-facts codex-char-facts">
+          {% for f in d.facts %}
+            {% if f.label == '声优' %}
+              <div>声优：{{ f.value }}</div>
+            {% elif f.label == '性别' or f.label == '生日' or f.label == '血型' or f.label == '身高' %}
+              <div>{{ f.label }}：{{ f.value }}</div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="codex-sparkle">✦</div>
+
+  {% if d.summary %}
+  <section class="codex-section">
+    <h4>人物简介</h4>
+    <p class="codex-intro">{{ d.summary }}</p>
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  {% if d.facts %}
+  <section class="codex-section">
+    <h4>人物资料</h4>
+    {% for f in d.facts %}
+      <div class="codex-row"><span class="codex-label">{{ f.label }}</span><span>{{ f.value }}</span></div>
+    {% endfor %}
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  {% if d.cvs %}
+  <section class="codex-section">
+    <h4>声优 / 关联人物（点击查人物档案）</h4>
+    <div class="codex-inline">
+      {% for cv in d.cvs %}
+        <a href="{% url 'codex' %}?mode=anime_person&person={{ cv.id }}" class="codex-link">{{ cv.name }}</a>{% if cv.role %}<span class="muted">（{{ cv.role }}）</span>{% endif %}{% if not forloop.last %}、{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  <div class="codex-sparkle">✦</div>
+  {% endif %}
+
+  <!-- 所属作品（点击跳转到动漫资料卡） -->
+  <section class="codex-section">
+    <h4>所属作品（共 {{ d.works|length }} 部）</h4>
+    <div class="codex-works">
+      {% for w in d.works %}
+        <div class="codex-work-item">
+          <a href="{% url 'codex' %}?mode=anime&subject={{ w.id }}" class="codex-work-main">
+            {% if w.cover %}
+              <img src="{% url 'game_cover' %}?url={{ w.cover|urlencode }}" alt="{{ w.title }} 封面" loading="lazy">
+            {% else %}
+              <span class="codex-work-empty">📺</span>
+            {% endif %}
+            <span class="codex-work-text">
+              <strong>{{ w.title }}</strong>
+              <span class="muted">{{ w.original }}{% if w.role %} · {{ w.role }}{% endif %}{% if w.date %} · {{ w.date }}{% endif %}{% if w.score is not None %} · Bangumi {{ w.score }}{% endif %}</span>
+            </span>
+            <span class="codex-work-go">查动漫 →</span>
+          </a>
+          {% include 'blogs/codex_wish_btn.html' with wkind='movie' wid=w.id wtitle=w.title woriginal=w.original wcover=w.cover wrating=w.score wsource='bangumi' %}
+        </div>
+      {% empty %}
+        <p class="muted">暂无所属作品资料。</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <footer class="codex-foot">
+    <p>来源：Bangumi 公开 API · 角色信息与所属作品仅供参考</p>
+    <p>本卡由 {{ site.author_name }} 的博客整理 · <a href="{{ d.url }}" target="_blank" rel="noopener">前往 Bangumi 原页 ↗</a></p>
+  </footer>
+</article>
