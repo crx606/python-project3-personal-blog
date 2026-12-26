@@ -21,6 +21,9 @@
 % ---------- 主题色与页眉页脚 ----------
 \definecolor{myAccent}{HTML}{1F6E8C}   % 青蓝色：主色
 \definecolor{myRed}{HTML}{C62828}      % 红色：专用于本人贡献高亮
+% 关闭超链接红框（\ref、\url 以青蓝色文字显示，不出现彩色方框）
+\hypersetup{colorlinks=true, linkcolor=myAccent, citecolor=myAccent,
+            urlcolor=myAccent, filecolor=myAccent, pdfborder={0 0 0}}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyfoot[C]{\small\color{gray!70}\thepage}
@@ -89,10 +92,9 @@
 \end{tabular}
 \endgroup
 
-\vspace*{1.8cm}
+\vfill
 {\songti \zihao{4} \bfseries 教务处制}
-\vspace*{1.2cm}
-{\normalfont GitHub 仓库：\url{https://github.com/crx606/python-project3-personal-blog}}
+\vspace*{0.3cm}
 \end{titlepage}
 
 % ============================================================
@@ -162,27 +164,27 @@
 \section{网站运行截图与说明}
 以下五张截图均来自真实运行的网站，采用「左图右文」方式逐一说明关键界面与验收点。
 
-\imgTextRow{screenshots/home.png}{图 3：公开首页（游客视角）}{
+\imgTextRow{screenshots/home.png}{图 2：公开首页（游客视角）}{
 \textbf{首页与自我介绍}\par\vspace{2pt}
 左侧为固定竖排导航栏，顶部提供主题切换与音乐图标；右侧上方为「关于博主」卡片，展示姓名、简介与联系方式；下方按日期倒序列出文章卡片（标题、日期、分类、封面与摘要）。\par\vspace{3pt}
 \textcolor{myAccent}{\bfseries 验收点：}游客无需登录即可认识作者并阅读全部文章。}
 
-\imgTextRow{screenshots/detail.png}{图 4：文章详情页与自动目录}{
+\imgTextRow{screenshots/detail.png}{图 3：文章详情页与自动目录}{
 \textbf{全文阅读体验}\par\vspace{2pt}
 详情页展示完整正文、作者与发布时间、阅读量/点赞/评论统计，右侧根据 Markdown 标题自动生成可跳转目录，并支持上下篇切换、点赞、评论与收藏。\par\vspace{3pt}
 \textcolor{myAccent}{\bfseries 验收点：}文章全文易于查找，日期与作者信息清晰可见。}
 
-\imgTextRow{screenshots/login.png}{图 5：游客点击「编辑」后的登录页}{
+\imgTextRow{screenshots/login.png}{图 4：游客点击「编辑」后的登录页}{
 \textbf{第一关：登录校验}\par\vspace{2pt}
 游客尝试访问发布或编辑地址时，\texttt{@login\_required} 将其重定向到登录页，并附带 \texttt{next} 参数，登录成功后自动返回原目标页面。\par\vspace{3pt}
 \textcolor{myAccent}{\bfseries 验收点：}未登录用户无法发布或修改文章。}
 
-\imgTextRow{screenshots/edit_form.png}{图 6：作者打开编辑表单}{
+\imgTextRow{screenshots/edit_form.png}{图 5：作者打开编辑表单}{
 \textbf{第二关：作者本人编辑}\par\vspace{2pt}
 作者 \texttt{Yaegaki\_Erika} 打开编辑页时，已有标题与正文被预填（\texttt{instance=post}）；保存后更新同一条记录并跳转详情页，而非新建文章。\par\vspace{3pt}
 \textcolor{myAccent}{\bfseries 验收点：}作者可修改自己的文章，保存结果立即可见。}
 
-\imgTextRow{screenshots/denied.png}{图 7：其他账号越权编辑被拒绝}{
+\imgTextRow{screenshots/denied.png}{图 6：其他账号越权编辑被拒绝}{
 \textbf{第二关：非作者被拒}\par\vspace{2pt}
 另一账号 \texttt{kai} 尝试提交同一篇文章的编辑请求时，服务器返回 403「修改被拒绝（Change refused）」，页面明确指出当前账号与文章作者的差异，且文章内容保持不变。\par\vspace{3pt}
 \textcolor{myAccent}{\bfseries 验收点：}不同账号无法修改他人文章。}
