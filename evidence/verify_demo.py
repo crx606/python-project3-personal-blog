@@ -2,21 +2,29 @@
 
 用法：
     python manage.py runserver 127.0.0.1:8000
-    python evidence/verify_demo.py
+    # 通过环境变量传入 seed_demo 输出的演示账号密码（仓库不保存明文密码）
+    BLOG_DEMO_PASSWORD=<你的密码> python evidence/verify_demo.py
 
 仅依赖 Python 标准库。
 """
 
 import http.cookiejar
 import json
+import os
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
 
 BASE = 'http://127.0.0.1:8000'
-PASSWORD = 'Crx061101'
+PASSWORD = os.environ.get('BLOG_DEMO_PASSWORD', '').strip()
 OWNER = 'Yaegaki_Erika'
+if not PASSWORD:
+    raise SystemExit(
+        '请先设置环境变量 BLOG_DEMO_PASSWORD（与 seed_demo 输出的密码一致）：\n'
+        '  Windows PowerShell: $env:BLOG_DEMO_PASSWORD="你的密码"; python evidence/verify_demo.py\n'
+        '  Linux/macOS:        BLOG_DEMO_PASSWORD=你的密码 python evidence/verify_demo.py'
+    )
 
 
 class Browser:
