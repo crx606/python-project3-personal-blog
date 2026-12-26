@@ -152,7 +152,7 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-随后访问 `http://127.0.0.1:8000/`。演示账号：`Yaegaki_Erika`（超级用户/作者）与 `kai`，密码均为 `Crx061101`。详见 `README.md`。
+随后访问 `http://127.0.0.1:8000/`。演示账号：`Yaegaki_Erika`（超级用户/作者）与 `kai`，密码由 `seed_demo` 在终端输出，不写入仓库文档。详见 `README.md`。
 
 ## 7. 扩展功能（在作业要求之上）
 
