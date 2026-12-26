@@ -3,7 +3,7 @@
 % Python Programming 项目三：Django 个人博客 —— 实验报告（中文）
 % 编译：Overleaf 选择 XeLaTeX，或本机 xelatex REPORT.tex
 % 排版：正文不足 5 页（不含封面）；图左文右；矢量流程图 + 真实网站截图；
-%       核心权限规则以红色横幅与红色高亮框突出；仓库与报告均不含明文密码。
+%       红色高亮专用于标注「本人贡献」部分；仓库与报告均不含明文密码。
 % ============================================================
 \documentclass[UTF8, a4paper, 10.5pt]{ctexart}
 
@@ -20,7 +20,7 @@
 
 % ---------- 主题色与页眉页脚 ----------
 \definecolor{myAccent}{HTML}{1F6E8C}   % 青蓝色：主色
-\definecolor{myRed}{HTML}{C62828}      % 红色：重点高亮
+\definecolor{myRed}{HTML}{C62828}      % 红色：专用于本人贡献高亮
 \pagestyle{fancy}
 \fancyhf{}
 \fancyfoot[C]{\small\color{gray!70}\thepage}
@@ -32,16 +32,19 @@
 \titlespacing*{\section}{0pt}{9pt}{5pt}
 \setlength{\parindent}{2em}
 \setlength{\parskip}{0.3em}
-\renewcommand{\baselinestretch}{1.2}
+\renewcommand{\baselinestretch}{1.18}
 
-% ---------- 红色高亮组件（醒目的红色横幅与红色底框） ----------
+% ---------- 红色高亮组件：仅用于标注本人贡献 ----------
 \newcommand{\redBanner}[1]{%
   \vspace{3pt}\noindent\colorbox{myRed}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
     \vspace{2pt}\centering\color{white}\bfseries #1\vspace{2pt}}}\par\vspace{3pt}}
 
 \newcommand{\redBox}[1]{%
-  \vspace{3pt}\noindent\fcolorbox{myRed}{red!12}{%
+  \vspace{3pt}\noindent\fcolorbox{myRed}{red!10}{%
     \parbox{\dimexpr0.96\linewidth-2\fboxsep\relax}{\vspace{4pt}\small #1\vspace{4pt}}}\par\vspace{3pt}}
+
+\newcommand{\contribItem}[2]{%
+  \textcolor{myRed}{\bfseries #1} #2\par\vspace{2pt}}
 
 \newcommand{\accentBox}[1]{%
   \vspace{3pt}\noindent\fcolorbox{myAccent!70}{myAccent!5}{%
@@ -56,7 +59,7 @@
   \end{minipage}\hfill
   \begin{minipage}[t]{0.45\linewidth}
     \vspace{0pt}#3
-  \end{minipage}\par\vspace{10pt}}
+  \end{minipage}\par\vspace{8pt}}
 
 \begin{document}
 
@@ -93,7 +96,7 @@
 \end{titlepage}
 
 % ============================================================
-% 正文：重新从 1 计页，控制在 5 页以内（预计 4 页）
+% 正文：重新从 1 计页，控制在 5 页以内
 % ============================================================
 \newpage
 \setcounter{page}{1}
@@ -103,11 +106,11 @@
 
 \begin{table}[htbp]
 \centering
-\caption{作业要求与实现对照}
+\caption{作业要求与实现对照（均由本人独立实现）}
 \footnotesize
 \begin{tabular}{p{4.3cm}p{10.3cm}}
 \toprule
-\textbf{作业要求} & \textbf{本项目实现} \\
+\textbf{作业要求} & \textbf{本人实现} \\
 \midrule
 首页自我介绍、免登录阅读 & 作者卡片 + 按 \texttt{-date\_added} 排序的全部文章，公开可读 \\
 按日期列出、全文易找 & 首页展示标题、日期与摘要；详情页展示全文与自动生成目录 \\
@@ -139,8 +142,8 @@
   \node[box=myAccent, below=0.85cm of home] (detail) {文章详情页\\ 全文公开可读};
   \node[dec=orange, below=0.95cm of detail] (login) {已登录？};
   \node[box=blue, right=1.2cm of login] (tolog) {302 跳转登录页\\ 带 \texttt{next} 参数};
-  \node[dec=myRed, below=1.05cm of login] (owner) {作者 = 当前用户？};
-  \node[box=myRed, right=1.2cm of owner] (deny) {403 Change refused\\ 非作者修改被拒绝};
+  \node[dec=myAccent, below=1.05cm of login] (owner) {作者 = 当前用户？};
+  \node[box=orange, right=1.2cm of owner] (deny) {403 Change refused\\ 非作者修改被拒绝};
   \node[box=myAccent, below=1.05cm of owner] (save) {编辑表单预填标题正文\\ 保存同一篇 → 302 详情页};
 
   \draw[arr] (home)   -- (detail);
@@ -154,9 +157,7 @@
 \label{fig:flow}
 \end{figure}
 
-\redBanner{核心规则：只有文章作者本人可以修改文章}
-\redBox{\textcolor{myRed}{\bfseries 红色高亮 —— 权限判断：}\texttt{post.owner != request.user}。
-编辑视图在解析表单\textbf{之前}先比对作者，非作者直接返回 403；发布时 \texttt{owner} 取自当前登录用户而非表单字段，因此所有权无法伪造，重新加载与重启服务后依然保留。}
+\accentBox{\textbf{核心规则：}编辑视图在解析表单\textbf{之前}先比对 \texttt{post.owner != request.user}，非作者直接返回 403；发布时 \texttt{owner} 取自当前登录用户而非表单字段，因此所有权无法伪造。}
 
 \section{网站运行截图与说明}
 以下五张截图均来自真实运行的网站，采用「左图右文」方式逐一说明关键界面与验收点。
@@ -164,54 +165,61 @@
 \imgTextRow{screenshots/home.png}{图 3：公开首页（游客视角）}{
 \textbf{首页与自我介绍}\par\vspace{2pt}
 左侧为固定竖排导航栏，顶部提供主题切换与音乐图标；右侧上方为「关于博主」卡片，展示姓名、简介与联系方式；下方按日期倒序列出文章卡片（标题、日期、分类、封面与摘要）。\par\vspace{3pt}
-\textcolor{myRed}{\bfseries 验收点：}游客无需登录即可认识作者并阅读全部文章。}
+\textcolor{myAccent}{\bfseries 验收点：}游客无需登录即可认识作者并阅读全部文章。}
 
 \imgTextRow{screenshots/detail.png}{图 4：文章详情页与自动目录}{
 \textbf{全文阅读体验}\par\vspace{2pt}
 详情页展示完整正文、作者与发布时间、阅读量/点赞/评论统计，右侧根据 Markdown 标题自动生成可跳转目录，并支持上下篇切换、点赞、评论与收藏。\par\vspace{3pt}
-\textcolor{myRed}{\bfseries 验收点：}文章全文易于查找，日期与作者信息清晰可见。}
+\textcolor{myAccent}{\bfseries 验收点：}文章全文易于查找，日期与作者信息清晰可见。}
 
 \imgTextRow{screenshots/login.png}{图 5：游客点击「编辑」后的登录页}{
 \textbf{第一关：登录校验}\par\vspace{2pt}
 游客尝试访问发布或编辑地址时，\texttt{@login\_required} 将其重定向到登录页，并附带 \texttt{next} 参数，登录成功后自动返回原目标页面。\par\vspace{3pt}
-\textcolor{myRed}{\bfseries 验收点：}未登录用户无法发布或修改文章。}
+\textcolor{myAccent}{\bfseries 验收点：}未登录用户无法发布或修改文章。}
 
 \imgTextRow{screenshots/edit_form.png}{图 6：作者打开编辑表单}{
 \textbf{第二关：作者本人编辑}\par\vspace{2pt}
 作者 \texttt{Yaegaki\_Erika} 打开编辑页时，已有标题与正文被预填（\texttt{instance=post}）；保存后更新同一条记录并跳转详情页，而非新建文章。\par\vspace{3pt}
-\textcolor{myRed}{\bfseries 验收点：}作者可修改自己的文章，保存结果立即可见。}
+\textcolor{myAccent}{\bfseries 验收点：}作者可修改自己的文章，保存结果立即可见。}
 
 \imgTextRow{screenshots/denied.png}{图 7：其他账号越权编辑被拒绝}{
 \textbf{第二关：非作者被拒}\par\vspace{2pt}
 另一账号 \texttt{kai} 尝试提交同一篇文章的编辑请求时，服务器返回 403「修改被拒绝（Change refused）」，页面明确指出当前账号与文章作者的差异，且文章内容保持不变。\par\vspace{3pt}
-\textcolor{myRed}{\bfseries 验收点：}不同账号无法修改他人文章。}
+\textcolor{myAccent}{\bfseries 验收点：}不同账号无法修改他人文章。}
 
 \section{功能扩展与实现亮点}
-在完成作业基础要求的前提下，项目围绕阅读体验、用户互动与资料检索做了系统化扩展，全部页面与注释均为中文：
+在完成作业基础要求的前提下，本人独立设计并实现了以下扩展模块，全部页面与代码注释均为中文。表中\textcolor{myRed}{\bfseries 红色模块名}为本人新增的贡献部分：
 
 \begin{table}[htbp]
 \centering
-\caption{扩展功能模块概览}
+\caption{扩展功能模块概览（红色为本人贡献）}
 \footnotesize
 \begin{tabular}{p{3.0cm}p{4.4cm}p{8.2cm}}
 \toprule
 \textbf{模块} & \textbf{主要功能} & \textbf{实现要点} \\
 \midrule
-内容组织 & 多分类多选、标签、按时间/阅读量/点赞量排序、全文搜索 & 首页精简卡片，标题与封面可选；「已选分类」弹出条便于取消 \\
-阅读体验 & 自动目录、阅读进度条、深浅主题、加密文章 & Markdown 渲染生成目录；密码哈希校验后 session 记住解锁状态 \\
-互动体系 & 文章点赞、评论点赞与回复、游客「游客+数字」、收藏与历史 & 点赞用会话防刷；临时身份用稳定访客标识区分 \\
-用户与社交 & 注册、唯一昵称与密码修改、头像上传、关注与消息提醒 & 个人主页四板块及公开/私密设置；通知按 \texttt{dedup\_key} 去重 \\
-权限与数据隔离 & 站主删除与新建分类、账号注销、书影游/评分/收藏按用户独立 & 越权访问 404；站主可管理他人内容但不可注销其他管理员 \\
-书影游与资料卡 & 豆瓣 / VNDB / Bangumi / ErogameScape / NextMoe 检索与收藏 & 五状态清单、评分人数、封面代理、角色与制作人员档案互链 \\
-音乐与全站体验 & 后台导入音频、全站播放器、PJAX 局部刷新 & 播放器位于 \texttt{<main>} 之外，切页不断播；\texttt{sessionStorage} 续播 \\
+\textcolor{myRed}{\bfseries 内容组织} & 多分类多选、标签、按时间/阅读量/点赞量排序、全文搜索 & 首页精简卡片，标题与封面可选；「已选分类」弹出条便于取消 \\
+\textcolor{myRed}{\bfseries 阅读体验} & 自动目录、阅读进度条、深浅主题、加密文章 & Markdown 渲染生成目录；密码哈希校验后 session 记住解锁状态 \\
+\textcolor{myRed}{\bfseries 互动体系} & 文章点赞、评论点赞与回复、游客「游客+数字」、收藏与历史 & 点赞用会话防刷；临时身份用稳定访客标识区分 \\
+\textcolor{myRed}{\bfseries 用户与社交} & 注册、唯一昵称与密码修改、头像上传、关注与消息提醒 & 个人主页四板块及公开/私密设置；通知按 \texttt{dedup\_key} 去重 \\
+\textcolor{myRed}{\bfseries 权限与数据隔离} & 站主删除与新建分类、账号注销、书影游/评分/收藏按用户独立 & 越权访问 404；站主可管理他人内容但不可注销其他管理员 \\
+\textcolor{myRed}{\bfseries 书影游与资料卡} & 豆瓣 / VNDB / Bangumi / ErogameScape / NextMoe 检索与收藏 & 五状态清单、评分人数、封面代理、角色与制作人员档案互链 \\
+\textcolor{myRed}{\bfseries 音乐与全站体验} & 后台导入音频、全站播放器、PJAX 局部刷新 & 播放器位于 \texttt{<main>} 之外，切页不断播；\texttt{sessionStorage} 续播 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \accentBox{\textbf{设计说明：}全站导航采用左侧竖排布局，书影游与资料卡入口为悬停弹出子菜单并同步当前板块高亮；所有站内跳转使用 PJAX 局部刷新主区域，使背景音乐与主题状态在页面切换过程中保持稳定。}
 
-\section{测试验证、个人贡献与提交}
-\textbf{个人贡献：}独立完成需求拆解、Django 项目与应用结构设计、模型与两套表单、访问权限控制、全部中文页面模板与样式、后台配置、现场验证脚本及 \textbf{131 项自动化测试}；并扩展了上述互动、资料检索与音乐模块，撰写中文 \texttt{README.md} 与本实验报告。
+\section{测试验证与本人贡献}
+\redBanner{本人贡献（红色高亮）：全部功能、界面、样式与验证均由本人独立完成}
+\redBox{
+\contribItem{一、需求拆解与项目架构：}{依据 PPT 与提交要求设计 \texttt{Blog} 项目、\texttt{blogs} 应用分层与 SQLite 持久化方案，完成 \texttt{BlogPost} 模型（\texttt{title}、\texttt{text}、\texttt{date\_added}、\texttt{owner}）及 15 次数据迁移。}
+\contribItem{二、核心业务逻辑：}{独立编写发布与编辑两套独立表单、\texttt{@login\_required} 登录校验与 \texttt{owner} 作者校验、站主权限边界、用户数据隔离与账号注销。}
+\contribItem{三、页面与交互实现：}{独立完成全部中文模板、左侧竖排导航与悬停子菜单、PJAX 局部刷新、全站音乐播放器、剪贴板贴图与草稿箱。}
+\contribItem{四、扩展模块：}{独立设计并实现上表七类扩展功能，包括书影游与资料卡检索、消息通知、关注社交、个人主页公开/私密设置及文章 API。}
+\contribItem{五、测试与文档：}{编写 \textbf{131 项自动化测试}与 \texttt{evidence/verify\_demo.py} 现场验证脚本，撰写中文 \texttt{README.md}、本实验报告并完成 GitHub 仓库交付。}
+}
 
 \texttt{evidence/verify\_demo.py} 用游客、\texttt{Yaegaki\_Erika}、\texttt{kai} 三个独立会话在真实网站上复现访问规则，原始转录见 \texttt{evidence/demo-transcript.txt}；主要结果如下：
 
@@ -231,10 +239,8 @@
 \end{tabular}
 \end{table}
 
-\textbf{本地复现：}在仓库目录依次执行 \texttt{pip install -r requirements.txt}、\texttt{python manage.py migrate}、\texttt{python manage.py seed\_demo}、\texttt{python manage.py runserver}，然后访问 \texttt{http://127.0.0.1:8000/}。演示账号 \texttt{Yaegaki\_Erika} 与 \texttt{kai} 的密码由 \texttt{seed\_demo} 在终端输出或通过环境变量指定，仓库与报告均不保存明文密码；\texttt{python manage.py test blogs} 可运行全部 131 项测试。
+\textbf{本地复现：}执行 \texttt{pip install -r requirements.txt}、\texttt{python manage.py migrate}、\texttt{python manage.py seed\_demo}、\texttt{python manage.py runserver} 后访问 \texttt{http://127.0.0.1:8000/}；演示密码由 \texttt{seed\_demo} 输出或通过环境变量指定，仓库与报告不保存明文密码。\texttt{python manage.py test blogs} 运行全部 131 项测试。
 
-\redBanner{提交内容：GitHub 仓库 \url{https://github.com/crx606/python-project3-personal-blog}}
-
-\accentBox{仓库包含 Django 源码、\texttt{requirements.txt}、中文 \texttt{README.md}、本报告 \texttt{REPORT.tex} 与运行截图 \texttt{screenshots/}、现场验证脚本与记录 \texttt{evidence/}。}
+\accentBox{\textbf{提交内容：}GitHub 仓库 \url{https://github.com/crx606/python-project3-personal-blog}（含 Django 源码、\texttt{requirements.txt}、中文 \texttt{README.md}、本报告 \texttt{REPORT.tex}、运行截图 \texttt{screenshots/} 与现场验证记录 \texttt{evidence/}）。}
 
 \end{document}
