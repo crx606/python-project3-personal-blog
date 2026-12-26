@@ -1,14 +1,21 @@
-"""创建演示账号、站点设置与各类示例内容（可重复执行，幂等）。"""
+"""创建演示账号、站点设置与各类示例内容（可重复执行，幂等）。
+
+出于安全考虑，仓库中不保存任何明文密码：
+- 可通过环境变量 BLOG_DEMO_PASSWORD / BLOG_ENCRYPTED_PASSWORD 指定密码；
+- 未指定时自动生成随机密码并仅在终端输出一次，不会写入源码或报告。
+"""
+
+import os
+import secrets
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
 from blogs.models import (
     BlogPost, Category, Comment, FriendLink, GuestbookMessage, MediaItem,
-    SiteSettings, Tag,
+    SiteSettings,
 )
 
-DEMO_PASSWORD = 'Crx061101'
 OWNER_USERNAME = 'Yaegaki_Erika'
 
 # 两篇初始短文（标题、正文，支持 Markdown）
@@ -72,7 +79,7 @@ EXTRA_POSTS = [
         '- 读完 12 本书\n'
         '- 独立完成 3 个小项目\n'
         '- 保持每周运动三次\n\n'
-        '访问密码：`yaegaki2026`',
+        '访问密码由初始化脚本在终端输出，或由 BLOG_ENCRYPTED_PASSWORD 环境变量指定。',
         '随笔', ['私密', '计划'],
     ),
 ]
@@ -90,6 +97,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         User = get_user_model()
+        # 密码只来自环境变量或本次随机生成，绝不写入仓库
+        demo_password = os.environ.get('BLOG_DEMO_PASSWORD', '').strip() or secrets.token_urlsafe(12)
+        encrypted_password = os.environ.get('BLOG_ENCRYPTED_PASSWORD', '').strip() or secrets.token_urlsafe(10)
 
         if options['reset']:
             for model in (BlogPost, Comment, GuestbookMessage, FriendLink):
@@ -114,7 +124,7 @@ class Command(BaseCommand):
             username=OWNER_USERNAME,
             defaults={'email': '1192846369@qq.com', 'is_staff': True, 'is_superuser': True},
         )
-        owner.set_password(DEMO_PASSWORD)
+        owner.set_password(demo_password)
         owner.is_staff = True
         owner.is_superuser = True
         owner.save()
@@ -126,7 +136,7 @@ class Command(BaseCommand):
             username='kai',
             defaults={'email': 'kai@example.com'},
         )
-        kai.set_password(DEMO_PASSWORD)
+        kai.set_password(demo_password)
         kai.save()
         if created:
             self.stdout.write('已创建用户：kai')
@@ -136,24 +146,19 @@ class Command(BaseCommand):
         for name, desc in [('技术', '编程与开发笔记'), ('随笔', '生活与想法'), ('阅读', '读书观影记录')]:
             c, _ = Category.objects.get_or_create(name=name, defaults={'description': desc})
             cats[name] = c
-        tags = {}
-        for name in ['Python', 'Django', 'Web开发', 'Markdown', '写作', '博客搭建', '私密', '计划']:
-            t, _ = Tag.objects.get_or_create(name=name)
-            tags[name] = t
-
-        # 初始文章与附加文章
+        # 初始文章与附加文章（第 4 项为历史标签占位，当前模型使用多分类）
         all_posts = [(p, False) for p in STARTER_POSTS] + [(p, True) for p in EXTRA_POSTS]
-        for (title, text, cat_name, tag_names), is_extra in all_posts:
+        for (title, text, cat_name, _legacy_tags), is_extra in all_posts:
             if BlogPost.objects.filter(title=title, owner=owner).exists():
                 continue
             post = BlogPost.objects.create(
-                title=title, text=text, owner=owner, category=cats[cat_name],
+                title=title, text=text, owner=owner,
                 views=42 if title.startswith('你好') else 18,
             )
-            post.tags.set([tags[n] for n in tag_names])
+            post.categories.add(cats[cat_name])
             if title.endswith('（加密）'):
                 post.is_encrypted = True
-                post.set_password('yaegaki2026')
+                post.set_password(encrypted_password)
                 post.save()
             self.stdout.write(f'已创建文章：{title}')
 
@@ -190,5 +195,11 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f'演示数据就绪 —— 博主：{site.author_name}，'
-            f'账号 {OWNER_USERNAME} / kai（密码：{DEMO_PASSWORD}），共 {BlogPost.objects.count()} 篇文章。'
+            f'账号 {OWNER_USERNAME} / kai，共 {BlogPost.objects.count()} 篇文章。'
+        ))
+        self.stdout.write(self.style.WARNING(
+            f'演示账号密码（仅本次输出，未写入仓库）：{demo_password}'
+        ))
+        self.stdout.write(self.style.WARNING(
+            f'加密文章访问密码（仅本次输出，未写入仓库）：{encrypted_password}'
         ))
