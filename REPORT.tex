@@ -1,67 +1,44 @@
 % !TeX program = xelatex
 % ============================================================
 % Python Programming 项目三：Django 个人博客 —— 实验报告（中文）
-% 编译方式：Overleaf 选择 XeLaTeX，或本机 xelatex REPORT.tex
-% 要求核对：正文不足 5 页（不含封面）；含精美插图；核心代码红色高亮；
-%           充分中文注释；README 可复现；GitHub 仓库链接见封面。
+% 编译：Overleaf 选择 XeLaTeX，或本机 xelatex REPORT.tex
+% 版式：正文不足 5 页（不含封面）；含矢量流程图与网站运行截图；
+%       核心权限条件以红色高亮标注；提交内容仅列 GitHub 仓库链接。
 % ============================================================
 \documentclass[UTF8, a4paper, 10.5pt]{ctexart}
 
-\usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage[top=2.0cm, bottom=1.8cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage[top=1.9cm, bottom=1.8cm, left=2.0cm, right=2.0cm]{geometry}
 \usepackage{fancyhdr}
 \usepackage{xcolor}
 \usepackage{titlesec}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, shadows}
-\usepackage{listings}
+\usepackage{subcaption}
 \usepackage{hyperref}
 
 % ---------- 主题色与页眉页脚 ----------
-\definecolor{myAccent}{HTML}{1F6E8C}   % 青蓝色：界面与标题
-\definecolor{myRed}{HTML}{C62828}      % 红色：代码高亮与重点标注
+\definecolor{myAccent}{HTML}{1F6E8C}   % 青蓝色：主色
+\definecolor{myRed}{HTML}{C62828}      % 红色：关键权限条件高亮
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{gray!70}Python Programming · 项目三实验报告}
-\fancyhead[R]{\small\color{gray!70}Yaegaki Erika}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\fancyfoot[C]{\small\color{gray!70}\thepage}
+\renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 
-% ---------- 章节标题样式 ----------
+% ---------- 标题与段落 ----------
 \titleformat{\section}{\Large\bfseries\color{myAccent}}{\thesection}{0.6em}{}
-\titlespacing*{\section}{0pt}{8pt}{4pt}
-
-% ---------- 段落 ----------
+\titlespacing*{\section}{0pt}{9pt}{5pt}
 \setlength{\parindent}{2em}
-\setlength{\parskip}{0.25em}
-\renewcommand{\baselinestretch}{1.18}
+\setlength{\parskip}{0.3em}
+\renewcommand{\baselinestretch}{1.2}
 
-% ---------- 红色代码高亮样式（核心要求：Highlight Your Code in RED） ----------
-% 红色边框 + 红色关键字 + 红色重点标识符 + 浅红底，突出权限校验关键代码
-\lstdefinestyle{RedPyCode}{
-  language=Python,
-  basicstyle=\ttfamily\footnotesize,
-  keywordstyle=\color{myRed}\bfseries,
-  stringstyle=\color{red!60!black},
-  commentstyle=\color{gray!70}\itshape,
-  emph={owner, login_required, edit_post, new_post, save},
-  emphstyle=\color{myRed}\bfseries,
-  numberstyle=\tiny\color{red!60!black},
-  numbers=left,
-  numbersep=5pt,
-  backgroundcolor=\color{red!2},
-  frame=single,
-  rulecolor=\color{myRed!75},
-  xleftmargin=1.0em,
-  breaklines=true,
-  showstringspaces=false,
-  tabsize=4,
-}
-\lstset{style=RedPyCode}
+% ---------- 说明框 ----------
+\newcommand{\noteBox}[2]{%
+  \vspace{2pt}\noindent\fcolorbox{#1!55}{#1!3}{%
+    \parbox{0.945\linewidth}{\vspace{3pt}\small #2\vspace{3pt}}}\par\vspace{3pt}}
 
 \begin{document}
 
@@ -98,57 +75,54 @@
 \end{titlepage}
 
 % ============================================================
-% 正文：重新从 1 计页，控制在 5 页以内（预计 4 页）
+% 正文：重新从 1 计页，控制在 5 页以内（预计 3--4 页）
 % ============================================================
 \newpage
 \setcounter{page}{1}
 
-\section{项目概述与作业要求对照}
-本项目是基于 Django 5.2 的中文个人博客（博主 \textbf{Yaegaki Erika}），完整实现项目三的全部要求：访客无需登录即可在首页认识作者并阅读所有文章；文章按日期倒序列出，标题、日期与全文都易于查找；由超级用户创建两篇初始短文；提供「发布」与「编辑」两个独立表单；通过「登录校验 + 作者校验」两道关卡，确保只有作者本人能修改自己的文章。在基础要求之外，还扩展了分类标签、按时间/阅读量/点赞量排序、深浅主题、目录自动生成、评论与点赞、书影游清单、音乐播放器、加密文章、全文搜索与文章 API 等功能。
+\section{项目概述与要求对照}
+本项目是基于 Django 5.2 的中文个人博客（博主 \textbf{Yaegaki Erika}），完整实现项目三的全部要求：访客无需登录即可在首页认识作者、按日期浏览文章并阅读全文；由超级用户创建两篇初始短文；登录作者通过发布与编辑两个独立表单管理文章，且只有作者本人能修改自己的文章。在此基础上，还扩展了分类标签、排序与搜索、目录自动生成、评论点赞、书影游清单、音乐播放器、消息提醒与文章 API 等模块。
 
 \begin{table}[htbp]
 \centering
-\caption{作业要求与实现对照（第 1--4 页要求）}
+\caption{作业要求与实现对照}
 \footnotesize
-\begin{tabular}{p{4.4cm}p{10.2cm}}
+\begin{tabular}{p{4.3cm}p{10.3cm}}
 \toprule
 \textbf{作业要求} & \textbf{本项目实现} \\
 \midrule
 首页自我介绍、免登录阅读 & 作者卡片 + 按 \texttt{-date\_added} 排序的全部文章，公开可读 \\
-按日期列出、全文易找 & 首页标题/日期/摘要，详情页 \texttt{post\_detail} 展示全文 \\
+按日期列出、全文易找 & 首页展示标题、日期与摘要，详情页展示全文与自动生成目录 \\
 超级用户添加两篇短文 & \texttt{seed\_demo} 创建 \texttt{Yaegaki\_Erika} 与两篇短文，已注册 \texttt{/admin/} \\
 \texttt{Blog} 项目 / \texttt{blogs} 应用 / \texttt{BlogPost} & 模型字段 \texttt{title}、\texttt{text}、\texttt{date\_added}、\texttt{owner} \\
-两个独立表单 & \texttt{NewPostForm}（发布）、\texttt{EditPostForm}（编辑），仅暴露标题与正文 \\
-发布与编辑的保存语义 & 发布新增一条并设 \texttt{owner}；编辑用 \texttt{instance=post} 更新同一条 \\
-访问权限规则 & \texttt{@login\_required} + 编辑前比对 \texttt{owner}，非作者返回 403 \\
-重载后仍保留 & 作者与文章均持久化于 SQLite，刷新/重启后不变 \\
+发布、编辑两个独立表单 & 发布新增一条并设 \texttt{owner}；编辑用 \texttt{instance=post} 更新同一条 \\
+访问权限规则 & 登录校验 + 作者校验；非作者修改返回 403（修改被拒绝） \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{页面流程与访问控制}
-图~\ref{fig:flow} 给出访客与作者的页面流程，以及两道访问控制关卡：登录校验与作者校验。
+图~\ref{fig:flow} 展示访客与作者访问网站的完整流程，其中包含「登录校验」与「作者校验」两道关卡；流程中节点的垂直间距由 TikZ \texttt{positioning} 库按实际边界自动计算，避免文字重叠。
 
-% 精美插图：TikZ 自包含矢量流程图（带阴影、圆角卡片与红色拒绝分支）
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  node distance=0.75cm,
-  box/.style={rounded corners=4pt, draw=#1!70, fill=#1!10,
-              align=center, font=\footnotesize, text width=3.9cm,
-              minimum height=0.68cm, line width=0.9pt, drop shadow},
+  box/.style={rounded corners=4pt, draw=#1!70, fill=#1!10, align=center,
+              font=\footnotesize, text width=4.0cm, minimum height=0.80cm,
+              line width=0.9pt, drop shadow},
   dec/.style={diamond, draw=#1!80, fill=#1!12, align=center,
-              font=\footnotesize, text width=2.0cm, inner sep=1pt, line width=0.9pt, drop shadow},
+              font=\footnotesize, text width=1.8cm, inner sep=3pt,
+              line width=0.9pt, drop shadow},
   arr/.style={-{Stealth[length=2.2mm]}, thick, gray!70},
-  lb/.style={font=\footnotesize\color{gray!80}},
+  lb/.style={font=\small\color{gray!80}},
 ]
-  \node[box=myAccent] (home)   at (0, 0)     {公开首页 /\\ 作者介绍 + 按日期排列的文章};
-  \node[box=myAccent] (detail) at (0, -1.30) {文章详情页\\ 全文公开可读};
-  \node[dec=orange]   (login)  at (0, -2.80) {已登录？};
-  \node[box=blue]     (tolog)  at (3.9, -2.80) {302 跳转登录页\\ 带 \texttt{next} 参数};
-  \node[dec=myRed]    (owner)  at (0, -4.40) {作者 = 当前用户？};
-  \node[box=myRed]    (deny)   at (3.9, -4.40) {403 Change refused\\ 非作者修改被拒绝};
-  \node[box=myAccent] (save)   at (0, -5.85) {\texttt{EditPostForm(instance=post)}\\ 预填标题正文，保存同一篇 → 302 详情页};
+  \node[box=myAccent] (home) {公开首页 /\\ 作者介绍 + 按日期排列的文章};
+  \node[box=myAccent, below=0.85cm of home] (detail) {文章详情页\\ 全文公开可读};
+  \node[dec=orange, below=0.95cm of detail] (login) {已登录？};
+  \node[box=blue, right=1.2cm of login] (tolog) {302 跳转登录页\\ 带 \texttt{next} 参数};
+  \node[dec=myRed, below=1.05cm of login] (owner) {作者 = 当前用户？};
+  \node[box=myRed, right=1.2cm of owner] (deny) {403 Change refused\\ 非作者修改被拒绝};
+  \node[box=myAccent, below=1.05cm of owner] (save) {编辑表单预填标题正文\\ 保存同一篇 → 302 详情页};
 
   \draw[arr] (home)   -- (detail);
   \draw[arr] (detail) -- node[left,lb]{点击编辑} (login);
@@ -161,81 +135,62 @@
 \label{fig:flow}
 \end{figure}
 
-\texttt{index} 与 \texttt{post\_detail} 完全公开；\texttt{new\_post} 与 \texttt{edit\_post} 由 \texttt{@login\_required} 保护，游客被重定向至 \texttt{/accounts/login/?next=...}。发布时 \texttt{owner} 直接取 \texttt{request.user}，编辑时在解析表单之前先比对 \texttt{owner}，因此非作者无法绕过校验提交数据。
+\noteBox{myRed}{\textcolor{myRed}{\bfseries 核心权限判断（红色高亮）：}
+\texttt{post.owner != request.user} —— 编辑视图在处理表单之前先比对作者，非作者直接返回 403；发布时 \texttt{owner} 取自当前登录用户，因此所有权无法伪造，刷新或重启后仍然保留。}
 
-\section{核心代码与红色高亮标注}
-模型定义（\texttt{blogs/models.py}）与编辑视图（\texttt{blogs/views.py}）是权限规则的核心，见代码~\ref{code:model} 与~\ref{code:edit}；\textcolor{myRed}{\bfseries 红色标注处为权限校验与所有权绑定的关键语句}。
+\section{网站运行截图与说明}
+以下截图均来自实际运行的网站：图~\ref{fig:home} 为公开首页，左侧为固定导航栏，右侧上方是「关于博主」自我介绍，下方按日期倒序列出文章卡片（标题、日期、分类、封面与摘要），访客无需登录即可阅读全部文章。
 
-\begin{lstlisting}[caption={BlogPost 模型：一篇文章的四项必需字段},label={code:model}]
-class BlogPost(models.Model):
-    title = models.CharField(max_length=200)      # 文章标题
-    text = models.TextField()                     # 正文全文
-    date_added = models.DateTimeField(auto_now_add=True)  # 创建时间，自动写入
-    owner = models.ForeignKey(                    # 作者：关联 Django 用户
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-        related_name='blog_posts')
-    class Meta:
-        ordering = ['-date_added', '-id']         # 首页按日期倒序排列
-    def __str__(self):
-        return self.title
-\end{lstlisting}
-
-\begin{lstlisting}[caption={edit\_post：在处理表单之前先校验作者},label={code:edit}]
-@login_required                                   # 第一关：未登录则跳转登录页
-def edit_post(request, post_id):
-    post = get_object_or_404(BlogPost, pk=post_id)
-    # 第二关：比对作者，必须在处理 GET/POST 表单之前完成
-    if post.owner != request.user:
-        return render(request, 'blogs/permission_denied.html',
-                      {'post': post}, status=403)  # 非作者：拒绝修改
-    if request.method == 'POST':
-        form = EditPostForm(request.POST, instance=post)  # 更新同一条记录
-        if form.is_valid():
-            form.save()
-            return redirect('post_detail', post_id=post.pk)
-    else:
-        form = EditPostForm(instance=post)         # 预填已有标题与正文
-    return render(request, 'blogs/edit_post.html', {'form': form, 'post': post})
-\end{lstlisting}
-
-\textcolor{myRed}{\bfseries 关键设计}：\texttt{owner} 从不由表单接收，\texttt{new\_post} 将其设为 \texttt{request.user}，\texttt{edit\_post} 只做比对，故所有权无法伪造；\texttt{instance=post} 保证编辑是更新原记录而非新建记录。
-
-\section{个人贡献与运行证据}
-\textbf{个人贡献}：独立完成需求分析、Django 项目与应用结构搭建、数据模型与两套表单设计、访问权限控制、全部中文页面模板与样式、后台配置、现场验证脚本及自动化测试用例；并在基础要求之上扩展了分类、评论互动、书影游资料检索、音乐播放器等模块，撰写中文 \texttt{README.md} 与本实验报告。
-
-\texttt{evidence/verify\_demo.py} 在真实运行的网站上用游客、\texttt{Yaegaki\_Erika}、\texttt{kai} 三个独立会话复现作业访问规则，原始转录见 \texttt{evidence/demo-transcript.txt}。
-
-\begin{table}[htbp]
+\begin{figure}[htbp]
 \centering
-\caption{三项必交现场证据与拓展功能抽查（HTTP 状态码与页面表现）}
-\footnotesize
-\begin{tabular}{p{3.0cm}p{5.8cm}p{5.8cm}}
-\toprule
-\textbf{场景} & \textbf{操作} & \textbf{结果} \\
-\midrule
-公开首页（含日期文章） & \texttt{GET /} & 200；含作者介绍、两篇带日期文章与全文 \\
-作者发布并保存修改 & \texttt{POST /posts/new/}、\texttt{/posts/31/edit/} & 302；详情页显示新标题，目录自动生成 \\
-其他账号尝试同样修改 & \texttt{kai} 执行 \texttt{POST /posts/31/edit/} & 403 Change refused；标题未被改动 \\
-游客尝试发布或编辑 & \texttt{GET /posts/new/}、\texttt{/posts/30/edit/} & 302 跳转 \texttt{/accounts/login/?next=...} \\
-拓展功能抽查 & 排序、搜索、API、书单、友链、留言板 & 全部通过 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=0.95\linewidth]{screenshots/home.png}
+\caption{公开首页：作者介绍与按日期排列的文章（游客可直接阅读）}
+\label{fig:home}
+\end{figure}
 
-\section{复现方法与提交清单}
-本地复现（依赖见 \texttt{requirements.txt}，完整步骤见 \texttt{README.md}）：
+图~\ref{fig:read} 展示阅读与登录关卡：左图为文章详情页，正文全文、右侧目录与阅读统计清晰可见；右图为游客点击「编辑」后的跳转结果，系统要求先登录（带 \texttt{next} 参数回到目标页）。
 
-\begin{lstlisting}[language=bash, caption={本地运行命令}]
-cd Blog
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py seed_demo      # 创建 Yaegaki_Erika、kai 与两篇初始文章
-python manage.py runserver      # 访问 http://127.0.0.1:8000/
-python manage.py test blogs     # 131 项自动化测试全部通过
-\end{lstlisting}
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{screenshots/detail.png}
+\caption{文章详情页：全文与自动目录}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{screenshots/login.png}
+\caption{游客尝试编辑：跳转登录页}
+\end{subfigure}
+\caption{运行界面（二）：全文阅读与登录校验}
+\label{fig:read}
+\end{figure}
 
-演示账号：\texttt{Yaegaki\_Erika}（超级用户/作者）与 \texttt{kai}（第二账号），由 \texttt{seed\_demo} 初始化，密码均为 \texttt{Crx061101}；加密文章示例密码 \texttt{yaegaki2026}；\texttt{python manage.py seed\_demo --reset} 可恢复初始示例数据。
+图~\ref{fig:access} 展示作者编辑与越权拒绝：左图为作者 \texttt{Yaegaki\_Erika} 打开编辑表单，原有标题与正文被预填，保存后更新同一篇文章；右图为另一账号 \texttt{kai} 尝试编辑同一篇文章时收到的 403 页面，明确提示「当前登录账号为 kai，而这篇文章属于 Yaegaki\_Erika，本次修改未被保存」。
 
-\textbf{提交物清单}：（1）GitHub 仓库 \url{https://github.com/crx606/python-project3-personal-blog}，含 Django 源码、\texttt{requirements.txt}、中文 \texttt{README.md}、\texttt{REPORT.tex} 与 \texttt{evidence/}；（2）由本报告导出的 PDF 报告（正文不足 5 页，不含封面）。评分规则：项目成绩 $=$（代码 30 分 $+$ 报告 70 分）$\times$ 面试系数（$0.6$--$1.0$）。
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{screenshots/edit_form.png}
+\caption{作者编辑：预填已有标题与正文}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{screenshots/denied.png}
+\caption{其他账号修改：403 修改被拒绝}
+\end{subfigure}
+\caption{运行界面（三）：作者本人编辑与非作者越权被拒}
+\label{fig:access}
+\end{figure}
+
+\section{个人贡献、验证与复现}
+\textbf{个人贡献}：独立完成需求分析、Django 项目与应用结构搭建、数据模型与两套表单设计、访问权限控制、全部中文页面模板与样式、后台配置、现场验证脚本及 131 项自动化测试；并扩展了分类互动、书影游资料检索、音乐播放器、消息提醒等模块，撰写中文 \texttt{README.md} 与本实验报告。
+
+\texttt{evidence/verify\_demo.py} 用游客、\texttt{Yaegaki\_Erika}、\texttt{kai} 三个独立会话在真实网站上复现访问规则，原始转录见 \texttt{evidence/demo-transcript.txt}：游客访问首页返回 200；游客访问发布/编辑页 302 跳转登录；作者保存修改后 302 且游客可见新标题；\texttt{kai} 提交编辑返回 403 且标题未被改动。
+
+\textbf{本地复现}：在仓库目录执行 \texttt{pip install -r requirements.txt}、\texttt{python manage.py migrate}、\texttt{python manage.py seed\_demo}、\texttt{python manage.py runserver}，然后访问 \texttt{http://127.0.0.1:8000/}；演示账号由 \texttt{seed\_demo} 创建，具体用户名与密码见 \texttt{README.md}，执行 \texttt{python manage.py test blogs} 可运行全部 131 项测试。
+
+\noteBox{myAccent}{\textbf{提交内容：}GitHub 仓库 \url{https://github.com/crx606/python-project3-personal-blog}（含 Django 源码、\texttt{requirements.txt}、中文 \texttt{README.md}、本报告与运行截图、\texttt{evidence/} 现场验证记录）。}
 
 \end{document}

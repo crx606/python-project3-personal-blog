@@ -154,6 +154,7 @@ Blog/
 │   └── static/blogs/style.css
 ├── templates/            # 基础模板与各功能页面
 ├── evidence/             # 现场验证脚本与运行记录
+├── screenshots/          # 报告所用网站运行截图（首页、详情、登录、编辑、403）
 ├── REPORT.tex            # 中文实验报告 LaTeX 源码（XeLaTeX / Overleaf 编译）
 ├── requirements.txt
 └── manage.py
@@ -161,9 +162,6 @@ Blog/
 
 ## 项目三提交清单
 
-按作业要求与《项目提交要求》提交以下两项：
+按作业要求提交 **GitHub 仓库链接**：<https://github.com/crx606/python-project3-personal-blog>（含 Django 源码、依赖 `requirements.txt`、本中文 `README.md`、`REPORT.tex`、`screenshots/` 运行截图与 `evidence/` 现场验证记录）。
 
-1. **GitHub 仓库链接**：<https://github.com/crx606/python-project3-personal-blog>（含 Django 源码、依赖 `requirements.txt`、本中文 `README.md`、`REPORT.tex` 与 `evidence/` 现场验证记录）。
-2. **PDF 实验报告**：由 `REPORT.tex` 用 XeLaTeX / Overleaf 编译导出；正文不足 5 页（不含封面），含 TikZ 精美插图、红色高亮核心代码、充分中文注释、页面流程、个人贡献与运行证据。
-
-评分规则：项目成绩 =（代码 30 分 + 报告 70 分）× 面试系数（0.6–1.0）。
+`REPORT.tex` 为 XeLaTeX 中文实验报告源码（正文不足 5 页、含矢量流程图与网站运行截图、核心权限条件红色高亮），可在 Overleaf 中直接编译预览。评分规则：项目成绩 =（代码 30 分 + 报告 70 分）× 面试系数（0.6–1.0）。
