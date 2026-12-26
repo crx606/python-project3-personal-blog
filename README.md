@@ -37,14 +37,20 @@ python manage.py runserver
 
 ### 演示账号
 
-| 用户名 | 角色 | 密码 |
+| 用户名 | 角色 | 密码获取方式 |
 |---|---|---|
-| `Yaegaki_Erika` | 超级用户 / 博客作者（主账号） | `Crx061101` |
-| `kai` | 第二个登录账号（用于权限测试） | `Crx061101` |
+| `Yaegaki_Erika` | 超级用户 / 博客作者（主账号） | 由 `seed_demo` 输出，不写入仓库 |
+| `kai` | 第二个登录账号（用于权限测试） | 同上，与演示账号密码相同 |
+
+为保护账号安全，本项目**不在源码与文档中保存任何明文密码**：
+
+- 执行 `python manage.py seed_demo` 时，可先用环境变量指定密码，例如
+  `BLOG_DEMO_PASSWORD=<你的密码> python manage.py seed_demo`；
+- 未指定时脚本自动生成随机密码，并在终端**仅输出一次**（同时输出加密文章访问密码），请自行保存；
+- 现场验证脚本同样通过环境变量读取密码：
+  `BLOG_DEMO_PASSWORD=<你的密码> python evidence/verify_demo.py`。
 
 博主 GitHub：<https://github.com/crx606>，本项目仓库：<https://github.com/crx606/python-project3-personal-blog>，联系邮箱：`1192846369@qq.com`。
-
-加密文章示例《私人笔记：我的 2026 年度计划（加密）》的访问密码为 `yaegaki2026`。
 
 ## 功能一览
 
