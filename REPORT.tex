@@ -12,7 +12,7 @@
 \usepackage{array}
 \usepackage[top=1.5cm, bottom=1.5cm, left=1.7cm, right=1.7cm]{geometry}
 \usepackage{fancyhdr}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}   % table 选项启用 \columncolor 为表格列着色
 \usepackage{titlesec}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, shadows}
@@ -110,7 +110,8 @@
 \centering
 \caption{作业要求与实现对照（均由本人独立实现）}
 \scriptsize
-\begin{tabular}{p{4.0cm}p{12.9cm}}
+% 第二列「本人实现」整列红色高亮：浅红底 + 红字，呼应「红色 = 本人贡献」
+\begin{tabular}{p{4.0cm}>{\columncolor{red!10}\color{myRed}}p{12.9cm}}
 \toprule
 \textbf{作业要求} & \textbf{本人实现} \\
 \midrule
