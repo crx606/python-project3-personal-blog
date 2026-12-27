@@ -170,4 +170,4 @@ Blog/
 
 按作业要求提交 **GitHub 仓库链接**：<https://github.com/crx606/python-project3-personal-blog>（含 Django 源码、依赖 `requirements.txt`、本中文 `README.md`、`REPORT.tex`、`screenshots/` 运行截图与 `evidence/` 现场验证记录）。
 
-`REPORT.tex` 为 XeLaTeX 中文实验报告源码（正文不足 5 页、含矢量流程图与网站运行截图、本人贡献部分红色高亮），可在 Overleaf 中直接编译预览。评分规则：项目成绩 =（代码 30 分 + 报告 70 分）× 面试系数（0.6–1.0）。
+`REPORT.tex` 为 XeLaTeX 中文实验报告源码（正文不足 5 页、左图右文垂直居中排版、含矢量流程图与网站运行截图、本人贡献部分红色高亮、开发困难与 bug 的人机协同排错记录），可在 Overleaf 中直接编译预览。评分规则：项目成绩 =（代码 30 分 + 报告 70 分）× 面试系数（0.6–1.0）。
