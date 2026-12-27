@@ -2,7 +2,7 @@
 % ============================================================
 % Python Programming 项目三：Django 个人博客 —— 实验报告（中文）
 % 编译：Overleaf 选择 XeLaTeX，或本机 xelatex REPORT.tex
-% 排版：正文不足 5 页（不含封面）；图左文右；矢量流程图 + 真实网站截图；
+% 排版：正文不足 5 页（不含封面）；左图右文垂直居中；矢量流程图 + 真实网站截图；
 %       红色高亮专用于标注「本人贡献」部分；仓库与报告均不含明文密码。
 % ============================================================
 \documentclass[UTF8, a4paper, 10.5pt]{ctexart}
@@ -10,7 +10,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage[top=1.9cm, bottom=1.8cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage[top=1.5cm, bottom=1.5cm, left=1.7cm, right=1.7cm]{geometry}
 \usepackage{fancyhdr}
 \usepackage{xcolor}
 \usepackage{titlesec}
@@ -32,37 +32,37 @@
 
 % ---------- 标题与段落 ----------
 \titleformat{\section}{\Large\bfseries\color{myAccent}}{\thesection}{0.6em}{}
-\titlespacing*{\section}{0pt}{9pt}{5pt}
+\titlespacing*{\section}{0pt}{7pt}{4pt}
 \setlength{\parindent}{2em}
-\setlength{\parskip}{0.3em}
-\renewcommand{\baselinestretch}{1.18}
+\setlength{\parskip}{0.2em}
+\renewcommand{\baselinestretch}{1.10}
+\renewcommand{\arraystretch}{1.05}
 
 % ---------- 红色高亮组件：仅用于标注本人贡献 ----------
 \newcommand{\redBanner}[1]{%
-  \vspace{3pt}\noindent\colorbox{myRed}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
-    \vspace{2pt}\centering\color{white}\bfseries #1\vspace{2pt}}}\par\vspace{3pt}}
+  \vspace{2pt}\noindent\colorbox{myRed}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \vspace{2pt}\centering\color{white}\bfseries #1\vspace{2pt}}}\par\vspace{2pt}}
 
 \newcommand{\redBox}[1]{%
-  \vspace{3pt}\noindent\fcolorbox{myRed}{red!10}{%
-    \parbox{\dimexpr0.96\linewidth-2\fboxsep\relax}{\vspace{4pt}\small #1\vspace{4pt}}}\par\vspace{3pt}}
+  \vspace{2pt}\noindent\fcolorbox{myRed}{red!10}{%
+    \parbox{\dimexpr0.98\linewidth-2\fboxsep\relax}{\vspace{3pt}\small #1\vspace{3pt}}}\par\vspace{2pt}}
 
 \newcommand{\contribItem}[2]{%
-  \textcolor{myRed}{\bfseries #1} #2\par\vspace{2pt}}
+  \textcolor{myRed}{\bfseries #1} #2\par\vspace{1pt}}
 
 \newcommand{\accentBox}[1]{%
-  \vspace{3pt}\noindent\fcolorbox{myAccent!70}{myAccent!5}{%
-    \parbox{\dimexpr0.96\linewidth-2\fboxsep\relax}{\vspace{4pt}\small #1\vspace{4pt}}}\par\vspace{3pt}}
+  \vspace{2pt}\noindent\fcolorbox{myAccent!70}{myAccent!5}{%
+    \parbox{\dimexpr0.98\linewidth-2\fboxsep\relax}{\vspace{3pt}\small #1\vspace{3pt}}}\par\vspace{2pt}}
 
-% ---------- 图左文右排版组件 ----------
+% ---------- 图左文右：两栏垂直居中，左栏纯图片，右栏图题 + 说明 ----------
 \newcommand{\imgTextRow}[3]{%
-  \begin{minipage}[t]{0.52\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{#1}\par\vspace{2pt}
-    {\small\color{gray!70}#2}
+  \noindent\begin{minipage}[c]{0.44\linewidth}
+    \centering\includegraphics[width=\linewidth]{#1}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.45\linewidth}
-    \vspace{0pt}#3
-  \end{minipage}\par\vspace{8pt}}
+  \begin{minipage}[c]{0.53\linewidth}
+    \vspace{0pt}{\color{myAccent}\bfseries\small #2}\par\vspace{3pt}
+    \small #3
+  \end{minipage}\par\vspace{7pt}}
 
 \begin{document}
 
@@ -104,13 +104,13 @@
 \setcounter{page}{1}
 
 \section{项目概述与作业要求对照}
-本项目是基于 Django 5.2 的中文个人博客（博主 \textbf{Yaegaki Erika}）。项目围绕「公开阅读 + 作者私有编辑」这一核心约束展开：访客无需登录即可认识作者、按日期浏览文章并阅读全文；由超级用户创建两篇初始短文；登录后的作者通过两个独立表单发布与编辑文章，且只有作者本人能修改自己的文章。在完整达成作业要求的基础上，进一步扩展了分类标签、互动评论、书影游清单、音乐播放器、消息提醒与文章 API 等模块，使站点兼具教学验收性与实际可用性。
+本项目是基于 Django 5.2 的中文个人博客（博主 \textbf{Yaegaki Erika}），围绕「公开阅读 + 作者私有编辑」展开：访客免登录即可认识作者、按日期浏览并阅读全部文章；由超级用户创建两篇初始短文；登录后的作者通过两个独立表单发布与编辑文章，且只有作者本人能修改自己的文章。在此基础上扩展了分类标签、互动评论、书影游清单、音乐播放器、消息提醒与文章 API 等模块，兼顾教学验收与实际可用性。
 
 \begin{table}[htbp]
 \centering
 \caption{作业要求与实现对照（均由本人独立实现）}
-\footnotesize
-\begin{tabular}{p{4.3cm}p{10.3cm}}
+\scriptsize
+\begin{tabular}{p{4.0cm}p{12.9cm}}
 \toprule
 \textbf{作业要求} & \textbf{本人实现} \\
 \midrule
@@ -126,27 +126,27 @@
 \end{table}
 
 \section{页面流程与访问控制}
-图~\ref{fig:flow} 展示访客与作者访问网站的完整流程，其中包含「登录校验」与「作者校验」两道关卡。节点间距由 TikZ \texttt{positioning} 库按实际边界自动计算，确保文字不重叠。
+图~\ref{fig:flow} 展示访客与作者访问网站的完整流程，包含「登录校验」与「作者校验」两道关卡。节点间距由 TikZ \texttt{positioning} 库按实际边界自动计算，确保文字不重叠。
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
   box/.style={rounded corners=4pt, draw=#1!70, fill=#1!10, align=center,
-              font=\footnotesize, text width=4.0cm, minimum height=0.80cm,
+              font=\footnotesize, text width=3.8cm, minimum height=0.72cm,
               line width=0.9pt, drop shadow},
   dec/.style={diamond, draw=#1!80, fill=#1!12, align=center,
-              font=\footnotesize, text width=1.8cm, inner sep=3pt,
+              font=\footnotesize, text width=1.7cm, inner sep=3pt,
               line width=0.9pt, drop shadow},
   arr/.style={-{Stealth[length=2.2mm]}, thick, gray!70},
   lb/.style={font=\small\color{gray!80}},
 ]
   \node[box=myAccent] (home) {公开首页 /\\ 作者介绍 + 按日期排列的文章};
-  \node[box=myAccent, below=0.85cm of home] (detail) {文章详情页\\ 全文公开可读};
-  \node[dec=orange, below=0.95cm of detail] (login) {已登录？};
-  \node[box=blue, right=1.2cm of login] (tolog) {302 跳转登录页\\ 带 \texttt{next} 参数};
-  \node[dec=myAccent, below=1.05cm of login] (owner) {作者 = 当前用户？};
-  \node[box=orange, right=1.2cm of owner] (deny) {403 Change refused\\ 非作者修改被拒绝};
-  \node[box=myAccent, below=1.05cm of owner] (save) {编辑表单预填标题正文\\ 保存同一篇 → 302 详情页};
+  \node[box=myAccent, below=0.70cm of home] (detail) {文章详情页\\ 全文公开可读};
+  \node[dec=orange, below=0.80cm of detail] (login) {已登录？};
+  \node[box=blue, right=1.1cm of login] (tolog) {302 跳转登录页\\ 带 \texttt{next} 参数};
+  \node[dec=myAccent, below=0.90cm of login] (owner) {作者 = 当前用户？};
+  \node[box=orange, right=1.1cm of owner] (deny) {403 Change refused\\ 非作者修改被拒绝};
+  \node[box=myAccent, below=0.90cm of owner] (save) {编辑表单预填标题正文\\ 保存同一篇 → 302 详情页};
 
   \draw[arr] (home)   -- (detail);
   \draw[arr] (detail) -- node[left,lb]{点击编辑} (login);
@@ -162,31 +162,31 @@
 \accentBox{\textbf{核心规则：}编辑视图在解析表单\textbf{之前}先比对 \texttt{post.owner != request.user}，非作者直接返回 403；发布时 \texttt{owner} 取自当前登录用户而非表单字段，因此所有权无法伪造。}
 
 \section{网站运行截图与说明}
-以下五张截图均来自真实运行的网站，采用「左图右文」方式逐一说明关键界面与验收点。
+以下五张截图来自真实运行的网站，采用「左图右文、垂直居中」并排说明关键界面与验收点。
 
 \imgTextRow{screenshots/home.png}{图 2：公开首页（游客视角）}{
-\textbf{首页与自我介绍}\par\vspace{2pt}
-左侧为固定竖排导航栏，顶部提供主题切换与音乐图标；右侧上方为「关于博主」卡片，展示姓名、简介与联系方式；下方按日期倒序列出文章卡片（标题、日期、分类、封面与摘要）。\par\vspace{3pt}
+\textbf{首页与自我介绍}\par
+左侧为固定竖排导航栏，顶部提供主题切换与音乐图标；右侧上方为「关于博主」卡片，展示姓名、简介与联系方式；下方按日期倒序列出文章卡片（标题、日期、分类、封面与摘要）。\par\vspace{2pt}
 \textcolor{myAccent}{\bfseries 验收点：}游客无需登录即可认识作者并阅读全部文章。}
 
 \imgTextRow{screenshots/detail.png}{图 3：文章详情页与自动目录}{
-\textbf{全文阅读体验}\par\vspace{2pt}
-详情页展示完整正文、作者与发布时间、阅读量/点赞/评论统计，右侧根据 Markdown 标题自动生成可跳转目录，并支持上下篇切换、点赞、评论与收藏。\par\vspace{3pt}
+\textbf{全文阅读体验}\par
+详情页展示完整正文、作者与发布时间、阅读量/点赞/评论统计，右侧根据 Markdown 标题自动生成可跳转目录，并支持上下篇切换、点赞、评论与收藏。\par\vspace{2pt}
 \textcolor{myAccent}{\bfseries 验收点：}文章全文易于查找，日期与作者信息清晰可见。}
 
 \imgTextRow{screenshots/login.png}{图 4：游客点击「编辑」后的登录页}{
-\textbf{第一关：登录校验}\par\vspace{2pt}
-游客尝试访问发布或编辑地址时，\texttt{@login\_required} 将其重定向到登录页，并附带 \texttt{next} 参数，登录成功后自动返回原目标页面。\par\vspace{3pt}
+\textbf{第一关：登录校验}\par
+游客尝试访问发布或编辑地址时，\texttt{@login\_required} 将其重定向到登录页并附带 \texttt{next} 参数，登录成功后自动返回原目标页面。\par\vspace{2pt}
 \textcolor{myAccent}{\bfseries 验收点：}未登录用户无法发布或修改文章。}
 
 \imgTextRow{screenshots/edit_form.png}{图 5：作者打开编辑表单}{
-\textbf{第二关：作者本人编辑}\par\vspace{2pt}
-作者 \texttt{Yaegaki\_Erika} 打开编辑页时，已有标题与正文被预填（\texttt{instance=post}）；保存后更新同一条记录并跳转详情页，而非新建文章。\par\vspace{3pt}
+\textbf{第二关：作者本人编辑}\par
+作者 \texttt{Yaegaki\_Erika} 打开编辑页时，已有标题与正文被预填（\texttt{instance=post}）；保存后更新同一条记录并跳转详情页，而非新建文章。\par\vspace{2pt}
 \textcolor{myAccent}{\bfseries 验收点：}作者可修改自己的文章，保存结果立即可见。}
 
 \imgTextRow{screenshots/denied.png}{图 6：其他账号越权编辑被拒绝}{
-\textbf{第二关：非作者被拒}\par\vspace{2pt}
-另一账号 \texttt{kai} 尝试提交同一篇文章的编辑请求时，服务器返回 403「修改被拒绝（Change refused）」，页面明确指出当前账号与文章作者的差异，且文章内容保持不变。\par\vspace{3pt}
+\textbf{第二关：非作者被拒}\par
+另一账号 \texttt{kai} 尝试提交同一篇文章的编辑请求时，服务器返回 403「修改被拒绝（Change refused）」，页面明确指出当前账号与文章作者的差异，且文章内容保持不变。\par\vspace{2pt}
 \textcolor{myAccent}{\bfseries 验收点：}不同账号无法修改他人文章。}
 
 \section{功能扩展与实现亮点}
@@ -195,8 +195,8 @@
 \begin{table}[htbp]
 \centering
 \caption{扩展功能模块概览（红色为本人贡献）}
-\footnotesize
-\begin{tabular}{p{3.0cm}p{4.4cm}p{8.2cm}}
+\scriptsize
+\begin{tabular}{p{2.7cm}p{4.2cm}p{10.0cm}}
 \toprule
 \textbf{模块} & \textbf{主要功能} & \textbf{实现要点} \\
 \midrule
@@ -211,10 +211,30 @@
 \end{tabular}
 \end{table}
 
-\accentBox{\textbf{设计说明：}全站导航采用左侧竖排布局，书影游与资料卡入口为悬停弹出子菜单并同步当前板块高亮；所有站内跳转使用 PJAX 局部刷新主区域，使背景音乐与主题状态在页面切换过程中保持稳定。}
+\section{开发中的困难、Bug 与解决方法（人机交互）}
+项目迭代中多次遇到真实运行故障。每次均由本人先描述现象与验收标准，再借助智能编程助手辅助定位原因、给出候选补丁与验证用例，最后由本人执行测试、反馈结果并决定是否采纳，形成「提问—定位—修复—验证」的人机协同闭环：
 
-\section{测试验证与本人贡献}
-\redBanner{本人贡献（红色高亮）：全部功能、界面、样式与验证均由本人独立完成}
+\begin{table}[htbp]
+\centering
+\caption{典型故障、定位过程与人机协同排错记录}
+\scriptsize
+\begin{tabular}{p{2.6cm}p{3.6cm}p{5.2cm}p{5.5cm}}
+\toprule
+\textbf{现象 / Bug} & \textbf{原因定位} & \textbf{解决方法} & \textbf{人机交互过程} \\
+\midrule
+公网登录报 403 Origin checking failed & 反向代理转发 HTTPS 域名，Django 未信任该来源 & \texttt{settings.py} 增加 \texttt{CSRF\_TRUSTED\_ORIGINS} 与 \texttt{SECURE\_PROXY\_SSL\_HEADER} & 本人提供报错截图 → 助手定位代理头缺失 → 给出配置与 curl 探测法 → 本人复测并同步上线 \\
+公网音乐无法播放 & 接口用 \texttt{build\_absolute\_uri} 拼出 \texttt{https://127.0.0.1}，代理未透传 Host & 音乐与文章接口统一返回 \texttt{/media/...} 相对路径，补反代 Host 场景测试 & 描述「公网听不到歌」→ 助手对比本地/公网 API → 改为相对路径 → 验证音频 200 后发布 \\
+切页、保存或下一首时音乐重播 / 顿一下 & PJAX 替换 \texttt{<main>} 导致播放器重建；切歌未重置进度 & 播放器移出 \texttt{<main>}、表单纳入 PJAX；\texttt{sessionStorage} 续播，\texttt{wasPlaying} 与 \texttt{resetProgress()} 控制切歌 & 连续反馈具体场景 → 助手分析 DOM 生命周期 → 多轮迭代至播放状态稳定 \\
+关注 / 取消关注弹出 405 页面 & PJAX 下视图返回 JSON，后续跳转 GET \texttt{/follow/}（仅支持 POST）& 关注视图统一返回重定向 HTML，避免 PJAX 二次请求 & 附上 405 页面截图 → 助手复现 PJAX 请求链 → 改返回类型并补测试 \\
+用户数据共通、他人可改评分与收藏 & 评分、收藏、想玩清单缺少 \texttt{owner} 归属字段 & 新增 \texttt{owner} 字段与迁移，按 \texttt{owner=request.user} 过滤，越权返回 404 & 提出「数据应逐人独立」→ 助手梳理数据归属并生成迁移 → 本人以双账号验收隔离 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{人机交互体会：}智能助手擅长快速检索报错线索、生成迁移与测试用例，本人负责需求判断、边界取舍与最终验收；二者配合显著缩短了排错时间，也促使每个修复都沉淀为自动化回归测试。
+
+\section{测试验证、本人贡献与提交}
+\redBanner{本人贡献（红色高亮）：架构、功能与验收均由本人主导，人机协同完成调试}
 \redBox{
 \contribItem{一、需求拆解与项目架构：}{依据 PPT 与提交要求设计 \texttt{Blog} 项目、\texttt{blogs} 应用分层与 SQLite 持久化方案，完成 \texttt{BlogPost} 模型（\texttt{title}、\texttt{text}、\texttt{date\_added}、\texttt{owner}）及 15 次数据迁移。}
 \contribItem{二、核心业务逻辑：}{独立编写发布与编辑两套独立表单、\texttt{@login\_required} 登录校验与 \texttt{owner} 作者校验、站主权限边界、用户数据隔离与账号注销。}
@@ -228,8 +248,8 @@
 \begin{table}[htbp]
 \centering
 \caption{现场验证结果（HTTP 状态码与页面表现）}
-\footnotesize
-\begin{tabular}{p{3.2cm}p{5.9cm}p{5.5cm}}
+\scriptsize
+\begin{tabular}{p{2.8cm}p{6.0cm}p{8.1cm}}
 \toprule
 \textbf{场景} & \textbf{操作} & \textbf{结果} \\
 \midrule
